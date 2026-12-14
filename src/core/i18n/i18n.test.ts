@@ -61,6 +61,16 @@ describe('SettingsStore', () => {
     expect(new SettingsStore(storage).locale).toBe('en');
   });
 
+  it('keeps the audio preference and reads older saves without it as on', () => {
+    const storage = new MemoryStorage();
+    storage.set(SETTINGS_KEY, '{"version":1,"locale":"en"}');
+    expect(new SettingsStore(storage).audio).toBe(true);
+    new SettingsStore(storage).setAudio(false);
+    const reloaded = new SettingsStore(storage);
+    expect(reloaded.audio).toBe(false);
+    expect(reloaded.locale).toBe('en');
+  });
+
   it('falls back to defaults on bad data', () => {
     setLogLevel('silent');
     const storage = new MemoryStorage();

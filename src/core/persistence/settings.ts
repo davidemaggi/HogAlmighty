@@ -10,14 +10,16 @@ export const SETTINGS_KEY = 'hog-almighty:settings';
 export const SettingsSchema = z.object({
   version: z.literal(1),
   locale: z.enum(LOCALES).default(DEFAULT_LOCALE),
+  /** Sound effects and music on/off. Missing in older saves → on. */
+  audio: z.boolean().default(true),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
 export function defaultSettings(): Settings {
-  return { version: 1, locale: DEFAULT_LOCALE };
+  return { version: 1, locale: DEFAULT_LOCALE, audio: true };
 }
 
-/** Player preferences (language for now). Bad or missing data falls back to defaults. */
+/** Player preferences (language, audio). Bad or missing data falls back to defaults. */
 export class SettingsStore {
   private data: Settings;
 
@@ -31,6 +33,19 @@ export class SettingsStore {
 
   setLocale(locale: Locale): void {
     this.data = { ...this.data, locale };
+    this.save();
+  }
+
+  get audio(): boolean {
+    return this.data.audio;
+  }
+
+  setAudio(on: boolean): void {
+    this.data = { ...this.data, audio: on };
+    this.save();
+  }
+
+  private save(): void {
     this.storage.set(SETTINGS_KEY, JSON.stringify(this.data));
   }
 
