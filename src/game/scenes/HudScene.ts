@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { soundToggle } from '../sound-toggle';
 import { i18n, t } from '../i18n';
 import { COLORS, FONT, WIDTH, css } from '../theme';
 import { button } from '../ui';
@@ -34,6 +35,7 @@ export class HudScene extends Phaser.Scene {
     this.scoreText = this.add.text(WIDTH - 30, 22, '', { ...style, fontSize: '48px' }).setOrigin(1, 0);
     this.pigsText = this.add.text(WIDTH - 30, 84, '', { ...style, fontSize: '28px' }).setOrigin(1, 0);
     this.hint = this.add.text(WIDTH / 2, 1040, '', { ...style, fontSize: '28px' }).setOrigin(0.5);
+    soundToggle(this, WIDTH - 500, 1025);
     button(this, WIDTH - 330, 1025, t('hud.retry'), () => this.game_.restart(), {
       width: 220,
       height: 64,

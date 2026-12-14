@@ -11,6 +11,7 @@ import { clampPull, launchVelocity, predictTrajectory } from '../../core/sim/tra
 import { createLogger } from '../../core/util/logger';
 import { dist, type Vec2 } from '../../core/util/vec';
 import { HANDMADE_LEVELS } from '../../levels';
+import { audio } from '../audio';
 import { i18n, t } from '../i18n';
 import { drawBackdrop, slingshotPlaceholders } from '../placeholders';
 import { services } from '../services';
@@ -89,6 +90,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    audio().music('game');
     this.cameras.main.setBackgroundColor(css(COLORS.panel));
     const waiting = this.add
       .text(WIDTH / 2, HEIGHT / 2, t('game.loading'), {
@@ -260,11 +262,20 @@ export class GameScene extends Phaser.Scene {
   }
 
   private bindSimEvents(sim: Simulation): void {
-    sim.events.on('launched', () => this.refreshQueue());
+    sim.events.on('launched', ({ vx, vy }) => {
+      this.refreshQueue();
+      audio().play('launch', { intensity: Math.hypot(vx, vy) / 1400 });
+      this.time.delayedCall(90, () => audio().play('grunt'));
+    });
+    sim.events.on('damaged', ({ entity, amount }) => {
+      if (entity.kind === 'block') audio().play('hit', { intensity: amount / 3 });
+    });
     sim.events.on('phase', ({ phase }) => {
       if (phase === 'aiming') this.refreshQueue();
     });
     sim.events.on('destroyed', ({ entity, score }) => {
+      if (entity.kind === 'enemy') audio().play('enemy');
+      else if (entity.kind === 'block') audio().play('break', { material: entity.material.id });
       if (score > 0)
         this.floatText(
           entity.x,
@@ -277,6 +288,7 @@ export class GameScene extends Phaser.Scene {
       const ring = this.add.circle(x, y, radius * 0.2, 0xffb347, 0.8).setDepth(40);
       this.tweens.add({ targets: ring, radius, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
       this.cameras.main.shake(220, 0.006);
+      audio().play('boom');
     });
     sim.events.on('ability', ({ pig }) => {
       const flash = this.add.circle(pig.x, pig.y, pig.radius * 1.6, 0xffffff, 0.7).setDepth(35);
@@ -325,7 +337,10 @@ export class GameScene extends Phaser.Scene {
 
   private updatePull(world: Vec2): void {
     const sim = this.sim!;
+    const before = Math.hypot(this.pull.x, this.pull.y);
     this.pull = clampPull({ x: world.x - sim.slingshot.x, y: world.y - sim.slingshot.y }, sim.config);
+    const after = Math.hypot(this.pull.x, this.pull.y);
+    if (Math.abs(after - before) > 12) audio().play('stretch', { intensity: after / sim.config.maxPull });
     const v = launchVelocity(this.pull, sim.config);
     const groundY = sim.level.groundY;
     const pts = predictTrajectory(sim.slingshot, v, sim.config, {
@@ -421,7 +436,10 @@ export class GameScene extends Phaser.Scene {
     const pig = sim.activePig;
     if (pig && pig.alive && sim.phase === 'flying' && !this.dragging) {
       if (this.followed?.id !== pig.id) this.followed = { id: pig.id, linger: IMPACT_LINGER };
-      if (pig.hasImpacted) this.followed.linger -= dt;
+      if (pig.hasImpacted) {
+        if (this.followed.linger === IMPACT_LINGER) audio().play('grunt');
+        this.followed.linger -= dt;
+      }
     } else {
       this.followed = null;
     }

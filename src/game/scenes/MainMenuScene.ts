@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { audio } from '../audio';
+import { soundToggle } from '../sound-toggle';
 import { dayForDate, isCampaignComplete, worldOfMonth } from '../../core/campaign';
 import { driftingClouds, mascot, panel, sceneBackdrop } from '../decor';
 import { freshSeed } from '../env';
@@ -18,6 +20,7 @@ export class MainMenuScene extends Phaser.Scene {
     const cleared = s.progress.clearedDayKeys();
     const purgatoryOpen = s.devUnlocked || isCampaignComplete(s.campaign, cleared);
 
+    audio().music('menu');
     const now = new Date();
     const today = dayForDate(s.campaign, now);
     this.cameras.main.setBackgroundColor(css(COLORS.panel));
@@ -82,6 +85,7 @@ export class MainMenuScene extends Phaser.Scene {
       );
     }
     languagePicker(this, WIDTH - 40, 70);
+    soundToggle(this, WIDTH - 340, 70);
     if (s.devUnlocked) {
       this.add.text(20, HEIGHT - 44, 'DEV UNLOCK', { fontFamily: FONT, fontSize: '24px', color: '#ff6b6b' });
     }

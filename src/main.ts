@@ -10,9 +10,12 @@ import { COLORS, HEIGHT, WIDTH, css } from './game/theme';
 import { setLogLevel } from './core/util/logger';
 import { defaultStorage, SettingsStore } from './core/persistence';
 import { initI18n } from './game/i18n';
+import { initAudio } from './game/audio';
 
 setLogLevel(import.meta.env.DEV ? 'debug' : 'info');
-initI18n(new SettingsStore(defaultStorage()));
+const settings = new SettingsStore(defaultStorage());
+initI18n(settings);
+initAudio(settings);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

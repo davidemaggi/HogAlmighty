@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audio } from '../audio';
 import { worldOfMonth, type CampaignDay } from '../../core/campaign';
 import { driftingClouds, mascot, panel, sceneBackdrop } from '../decor';
 import { i18n, t } from '../i18n';
@@ -34,6 +35,7 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    audio().music('menu');
     this.cameras.main.setBackgroundColor(css(COLORS.panel));
     driftingClouds(this, 4, 200);
     // Grid panel, plus a pig and a cherub cheering beside the month name.
