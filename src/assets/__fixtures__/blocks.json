@@ -1,0 +1,18 @@
+{
+  "blocks": [
+    {
+      "id": "wood-plank-long",
+      "material": "wood",
+      "shape": "rect",
+      "widthPx": 220,
+      "heightPx": 24,
+      "states": {
+        "intact": "/assets/blocks/wood-plank-long/intact.png",
+        "damaged": "/assets/blocks/wood-plank-long/damaged.png"
+      }
+    },
+    { "id": "stone-block", "material": "stone", "shape": "rect", "widthPx": 70, "heightPx": 70 },
+    { "id": "bad-entry", "material": "wood", "shape": "hexagon", "widthPx": 10, "heightPx": 10 },
+    { "id": "gold-bar", "material": "gold", "shape": "rect", "widthPx": 60, "heightPx": 20 }
+  ]
+}
