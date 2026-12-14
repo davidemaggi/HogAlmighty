@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import level1 from '../../../levels/day-01-01.json';
 import level2 from '../../../levels/day-01-02.json';
 import { setLogLevel } from '../../util/logger';
-import { createSimulation, runTurn } from '../../testing';
+import { createSimulation, runTurn } from '../../headless';
 import { aimAt } from '../aim';
 import { DEFAULT_SIM_CONFIG } from '../config';
 import type { LevelInput } from '../../data/schemas';
