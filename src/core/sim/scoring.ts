@@ -20,22 +20,7 @@ export function impactImpulse(approachSpeed: number, massA: number, massB: numbe
   return approachSpeed * reduced;
 }
 
-/**
- * Blows a block takes from one impact: 0 below the threshold, then 1 plus one per `heavyImpulse`
- * above it.
- */
-export function blowsFromImpulse(
-  impulse: number,
-  threshold: number,
-  heavyImpulse: number,
-  attackerMultiplier = 1,
-): number {
-  const i = impulse * attackerMultiplier;
-  if (i < threshold) return 0;
-  return 1 + Math.floor((i - threshold) / heavyImpulse);
-}
-
-/** Damage taken by an enemy from an impulse, after its threshold and fragility. */
+/** Damage taken by a target from an impulse, after its threshold and fragility. */
 export function impactDamage(
   impulse: number,
   threshold: number,

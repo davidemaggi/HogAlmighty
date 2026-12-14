@@ -13,12 +13,12 @@ export const MaterialSchema = z.object({
   density: positive,
   friction: z.number().min(0),
   restitution: z.number().min(0).max(1),
-  /** Blows before the block breaks. */
-  hits: z.number().int().positive(),
-  /** Impulses (N·s) below this are bumps, not blows: they do nothing. */
+  /** Damage points before the block breaks. */
+  hp: positive,
+  /** Impulses (N·s) below this are absorbed without damage. */
   impactThreshold: z.number().min(0),
-  /** Every further `heavyImpulse` N·s above the threshold counts as one more blow. */
-  heavyImpulse: positive,
+  /** Multiplier applied to incoming damage (glass > 1, metal < 1). */
+  fragility: positive,
   /** Points awarded when a block of this material is destroyed. */
   score: z.number().int().min(0),
   /** Placeholder fill colour (0xRRGGBB). */

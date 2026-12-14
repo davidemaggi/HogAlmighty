@@ -8,7 +8,7 @@ import { DEFAULT_SIM_CONFIG } from '../config';
 import type { LevelInput } from '../../data/schemas';
 import type { Simulation } from '../Simulation';
 import { BehaviorRegistry, createDefaultBehaviorRegistry } from '../behaviors/registry';
-import { blowsFromImpulse } from '../scoring';
+import { impactDamage } from '../scoring';
 import { MATERIALS } from '../../data/materials';
 
 beforeAll(() => setLogLevel('silent'));
@@ -239,20 +239,20 @@ describe('Simulation', () => {
   });
 });
 
-describe('material blows', () => {
-  it('turns impulses into blows', () => {
-    expect(blowsFromImpulse(2.9, 3, 6)).toBe(0);
-    expect(blowsFromImpulse(3, 3, 6)).toBe(1);
-    expect(blowsFromImpulse(14.9, 3, 6)).toBe(2);
-    expect(blowsFromImpulse(15, 3, 6)).toBe(3);
-    expect(blowsFromImpulse(2, 3, 6, 2)).toBe(1);
+describe('material tuning', () => {
+  const m = Object.fromEntries(MATERIALS.map((x) => [x.id, x]));
+  const dmg = (id: string, impulse: number) =>
+    impactDamage(impulse, m[id]!.impactThreshold, m[id]!.fragility);
+
+  it('breaks wood with one full-speed pig hit and glass with a light knock', () => {
+    expect(dmg('wood', 8)).toBeGreaterThanOrEqual(m.wood!.hp);
+    expect(dmg('glass', 2.5)).toBeGreaterThanOrEqual(m.glass!.hp);
   });
 
-  it('gives each material its blow count and keeps glass the easiest to crack', () => {
-    const m = Object.fromEntries(MATERIALS.map((x) => [x.id, x]));
-    expect(m.wood!.hits).toBe(1);
-    expect(m.glass!.hits).toBe(2);
-    expect(m.stone!.hits).toBe(5);
-    expect(m.glass!.impactThreshold).toBeLessThan(m.wood!.impactThreshold);
+  it('lets stone take several good hits and ignores bumps', () => {
+    const hits = Math.ceil(m.stone!.hp / dmg('stone', 8));
+    expect(hits).toBeGreaterThanOrEqual(4);
+    expect(hits).toBeLessThanOrEqual(6);
+    expect(dmg('stone', 2)).toBe(0);
   });
 });
