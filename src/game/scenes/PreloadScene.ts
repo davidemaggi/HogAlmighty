@@ -5,6 +5,7 @@ import { createContentRegistry } from '../../core/data/registry';
 import { defaultStorage, ProgressStore } from '../../core/persistence';
 import { createLogger } from '../../core/util/logger';
 import { isDevUnlocked } from '../env';
+import { t } from '../i18n';
 import { setServices } from '../services';
 import { COLORS, FONT, HEIGHT, WIDTH, css } from '../theme';
 
@@ -32,7 +33,7 @@ export class PreloadScene extends Phaser.Scene {
 
   create(): void {
     this.label = this.add
-      .text(WIDTH / 2, HEIGHT / 2, 'Loading art…', {
+      .text(WIDTH / 2, HEIGHT / 2, t('preload.loading'), {
         fontFamily: FONT,
         fontSize: '40px',
         color: css(COLORS.cream),
@@ -68,7 +69,7 @@ export class PreloadScene extends Phaser.Scene {
         log.debug(`missing art ${file.key}; placeholder will be used`);
       });
       this.load.on(Phaser.Loader.Events.PROGRESS, (p: number) =>
-        this.label.setText(`Loading art… ${Math.round(p * 100)}%`),
+        this.label.setText(t('preload.progress', { pct: Math.round(p * 100) })),
       );
       this.load.once(Phaser.Loader.Events.COMPLETE, () => {
         log.info(`art loaded: ${manifest.images.length - failed} files, ${failed} missing (placeholders)`);

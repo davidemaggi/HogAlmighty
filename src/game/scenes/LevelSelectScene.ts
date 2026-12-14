@@ -1,24 +1,13 @@
 import Phaser from 'phaser';
-import { SEASONS, unlockedThrough, type CampaignDay } from '../../core/campaign';
+import { unlockedThrough, type CampaignDay } from '../../core/campaign';
+import { i18n, t } from '../i18n';
 import { services } from '../services';
 import { COLORS, FONT, HEIGHT, WIDTH, css } from '../theme';
 import { button, starsText, title } from '../ui';
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 const CELL_W = 210;
 const CELL_H = 112;
@@ -52,7 +41,7 @@ export class LevelSelectScene extends Phaser.Scene {
         align: 'center',
       })
       .setOrigin(0.5);
-    button(this, 170, HEIGHT - 70, '← Menu', () => this.scene.start('MainMenu'), {
+    button(this, 170, HEIGHT - 70, t('select.back'), () => this.scene.start('MainMenu'), {
       width: 260,
       height: 70,
       fontSize: 30,
@@ -75,19 +64,25 @@ export class LevelSelectScene extends Phaser.Scene {
     const s = services();
     const cleared = s.progress.clearedDayKeys();
     const through = s.devUnlocked ? s.campaign.length - 1 : unlockedThrough(s.campaign, cleared);
-    const season = SEASONS.find((x) => x.months.includes(this.month));
+    const tr = i18n();
+    const firstDay = s.campaign.find((d) => d.month === this.month);
 
-    this.page.add(title(this, WIDTH / 2, 110, MONTHS[this.month - 1] ?? '', 76));
+    this.page.add(title(this, WIDTH / 2, 110, capitalize(tr.monthName(this.month)), 76));
     this.page.add(
       this.add
-        .text(WIDTH / 2, 180, season ? `World ${season.world} · ${season.name}` : '', {
-          fontFamily: FONT,
-          fontSize: '30px',
-          color: css(COLORS.gold),
-        })
+        .text(
+          WIDTH / 2,
+          180,
+          firstDay ? t('select.world', { world: firstDay.world, season: tr.seasonName(firstDay.world) }) : '',
+          {
+            fontFamily: FONT,
+            fontSize: '30px',
+            color: css(COLORS.gold),
+          },
+        )
         .setOrigin(0.5),
     );
-    WEEKDAYS.forEach((d, i) =>
+    tr.weekdays().forEach((d, i) =>
       this.page.add(
         this.add
           .text(GRID_X + CELL_W * i + CELL_W / 2, GRID_Y - 22, d, {
@@ -109,7 +104,7 @@ export class LevelSelectScene extends Phaser.Scene {
       const y = GRID_Y + Math.floor(slot / 7) * CELL_H;
       this.page.add(this.cell(day, x, y, day.index <= through));
     });
-    this.info.setText('Pick a day. Each one belongs to its saint.');
+    this.info.setText(t('select.pick'));
   }
 
   private cell(day: CampaignDay, x: number, y: number, unlocked: boolean): Phaser.GameObjects.Container {
@@ -138,7 +133,12 @@ export class LevelSelectScene extends Phaser.Scene {
     if (day.feast)
       parts.push(
         this.add
-          .text(w - 12, 8, 'BOSS', { fontFamily: FONT, fontSize: '20px', color: ink, fontStyle: 'bold' })
+          .text(w - 12, 8, t('select.boss'), {
+            fontFamily: FONT,
+            fontSize: '20px',
+            color: ink,
+            fontStyle: 'bold',
+          })
           .setOrigin(1, 0),
       );
     if (!unlocked) parts.push(this.add.text(w - 12, h - 10, '🔒', { fontSize: '28px' }).setOrigin(1, 1));
@@ -155,10 +155,10 @@ export class LevelSelectScene extends Phaser.Scene {
       (shape: Phaser.Geom.Rectangle, px: number, py: number) => Phaser.Geom.Rectangle.Contains(shape, px, py),
     );
     c.on('pointerover', () => {
-      const best = record ? `   ·   best ${record.bestScore.toLocaleString()}` : '';
-      this.info.setText(
-        `${MONTHS[day.month - 1]} ${day.day} — ${day.title}${best}${unlocked ? '' : '\n(locked: clear the days before it)'}`,
-      );
+      const tr = i18n();
+      const best = record ? `   ·   ${t('select.best', { score: tr.number(record.bestScore) })}` : '';
+      const locked = unlocked ? '' : `\n${t('select.locked')}`;
+      this.info.setText(`${tr.date(day.month, day.day)} — ${tr.dayTitle(day)}${best}${locked}`);
     });
     if (unlocked) {
       c.input!.cursor = 'pointer';

@@ -11,7 +11,8 @@ flowchart TD
     sim["sim<br/>Simulation · behaviors · scoring · trajectory"]
     gen["gen<br/>generator · validator"]
     campaign["campaign<br/>calendar · saints · feasts · Easter"]
-    persistence["persistence<br/>StorageBackend · ProgressStore"]
+    persistence["persistence<br/>StorageBackend · ProgressStore · SettingsStore"]
+    i18n["i18n<br/>it / en messages · saints · translator"]
   end
 
   subgraph assets["src/assets (headless)"]
@@ -37,6 +38,7 @@ flowchart TD
   manifest --> views
   campaign --> scenes
   persistence --> scenes
+  i18n --> scenes
   sim -- "state + events" --> views
   scenes -- "launch / activateAbility" --> sim
 ```
@@ -53,6 +55,7 @@ flowchart TD
 | `src/core/gen`           | Procedural generator plus a validator (stability under no input, reachability of every enemy by a predicted trajectory).                             |
 | `src/core/campaign`      | The calendar campaign: 366 days, saints, feasts (movable ones via the Easter computus), seasons, unlock rules, the "today" blessing.                 |
 | `src/core/persistence`   | `StorageBackend` interface (localStorage, memory) and a versioned, zod-validated `ProgressStore`.                                                    |
+| `src/core/i18n`          | Locales (`it` default, `en`), message dictionaries, Italian saint names, a translator for dates, numbers, feasts and seasons.                        |
 | `src/assets`             | Parses `characters.json` / `blocks.json` per entry, builds the image load list, registry overrides and texture fallback chains. Never throws.        |
 | `src/game`               | Phaser scenes, entity views, procedural placeholders, UI widgets. Reads state, never touches physics.                                                |
 | `src/levels`             | Hand-made level JSON (same schema as generated levels).                                                                                              |

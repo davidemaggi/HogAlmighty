@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { freshSeed } from '../env';
+import { i18n, t } from '../i18n';
 import { services } from '../services';
 import { COLORS, FONT, HEIGHT, WIDTH, css } from '../theme';
 import { button, starsText, title } from '../ui';
@@ -24,7 +25,8 @@ export class ResultsScene extends Phaser.Scene {
   create(data: ResultsData): void {
     this.cameras.main.setBackgroundColor(css(COLORS.panel));
     const cx = WIDTH / 2;
-    title(this, cx, 170, data.won ? 'HALLELUJAH!' : 'SMITED', 120).setColor(
+    const tr = i18n();
+    title(this, cx, 170, data.won ? t('results.win') : t('results.lose'), 120).setColor(
       css(data.won ? COLORS.gold : COLORS.pink),
     );
     this.add
@@ -43,14 +45,20 @@ export class ResultsScene extends Phaser.Scene {
       .setScale(0.2);
     this.tweens.add({ targets: stars, scale: 1, duration: 500, ease: 'Back.out' });
 
-    const extra = data.score !== data.baseScore ? `  (${data.baseScore.toLocaleString()} × blessing)` : '';
+    const extra =
+      data.score !== data.baseScore ? `  ${t('results.blessed', { base: tr.number(data.baseScore) })}` : '';
     this.add
-      .text(cx, 540, `Score ${data.score.toLocaleString()}${extra}${data.newBest ? '  · NEW BEST' : ''}`, {
-        fontFamily: FONT,
-        fontSize: '44px',
-        color: css(COLORS.cream),
-        fontStyle: 'bold',
-      })
+      .text(
+        cx,
+        540,
+        `${t('results.score', { score: tr.number(data.score) })}${extra}${data.newBest ? `  · ${t('results.newBest')}` : ''}`,
+        {
+          fontFamily: FONT,
+          fontSize: '44px',
+          color: css(COLORS.cream),
+          fontStyle: 'bold',
+        },
+      )
       .setOrigin(0.5);
     if (data.blessing) {
       this.add
@@ -65,21 +73,28 @@ export class ResultsScene extends Phaser.Scene {
       const day = s.campaign[g.dayIndex];
       const next = s.campaign[g.dayIndex + 1];
       if (data.won && next) {
-        button(this, cx, y, `Next: ${next.month}/${next.day}`, () =>
+        button(this, cx, y, t('results.next', { date: tr.date(next.month, next.day) }), () =>
           this.scene.start('Game', { mode: 'campaign', dayIndex: next.index }),
         );
       }
-      button(this, cx - 470, y, 'Retry', () => this.scene.start('Game', g), { width: 300 });
-      button(this, cx + 470, y, 'Calendar', () => this.scene.start('LevelSelect', { month: day?.month }), {
-        width: 300,
-      });
+      button(this, cx - 470, y, t('results.retry'), () => this.scene.start('Game', g), { width: 300 });
+      button(
+        this,
+        cx + 470,
+        y,
+        t('results.calendar'),
+        () => this.scene.start('LevelSelect', { month: day?.month }),
+        {
+          width: 300,
+        },
+      );
     } else {
       if (data.won) {
         button(
           this,
           cx,
           y,
-          'Descend deeper',
+          t('results.descend'),
           () => this.scene.start('Game', { mode: 'endless', seed: freshSeed(), depth: g.depth + 1 }),
           {
             width: 480,
@@ -87,20 +102,20 @@ export class ResultsScene extends Phaser.Scene {
         );
       } else {
         this.add
-          .text(cx, 680, `Reached circle ${g.depth}`, {
+          .text(cx, 680, t('results.reached', { depth: g.depth }), {
             fontFamily: FONT,
             fontSize: '34px',
             color: css(COLORS.cream),
           })
           .setOrigin(0.5);
-        button(this, cx, y, 'Start over', () =>
+        button(this, cx, y, t('results.startOver'), () =>
           this.scene.start('Game', { mode: 'endless', seed: freshSeed(), depth: 1 }),
         );
       }
-      button(this, cx + 470, y, 'Menu', () => this.scene.start('MainMenu'), { width: 300 });
+      button(this, cx + 470, y, t('results.menu'), () => this.scene.start('MainMenu'), { width: 300 });
     }
     this.add
-      .text(cx, HEIGHT - 80, 'Hog Almighty · Swine Intervention', {
+      .text(cx, HEIGHT - 80, `Hog Almighty · ${t('app.tagline')}`, {
         fontFamily: FONT,
         fontSize: '24px',
         color: css(COLORS.cream),

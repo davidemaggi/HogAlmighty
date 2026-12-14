@@ -8,8 +8,11 @@ import { PreloadScene } from './game/scenes/PreloadScene';
 import { ResultsScene } from './game/scenes/ResultsScene';
 import { COLORS, HEIGHT, WIDTH, css } from './game/theme';
 import { setLogLevel } from './core/util/logger';
+import { defaultStorage, SettingsStore } from './core/persistence';
+import { initI18n } from './game/i18n';
 
 setLogLevel(import.meta.env.DEV ? 'debug' : 'info');
+initI18n(new SettingsStore(defaultStorage()));
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

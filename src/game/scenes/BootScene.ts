@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { loadBox2D } from '../../core/physics/box2d';
 import { createLogger } from '../../core/util/logger';
+import { t } from '../i18n';
 import { COLORS, FONT, HEIGHT, WIDTH, css } from '../theme';
 
 const log = createLogger('boot');
@@ -13,7 +14,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     const text = this.add
-      .text(WIDTH / 2, HEIGHT / 2, 'Summoning the swine…', {
+      .text(WIDTH / 2, HEIGHT / 2, t('boot.loading'), {
         fontFamily: FONT,
         fontSize: '40px',
         color: css(COLORS.cream),
@@ -23,7 +24,7 @@ export class BootScene extends Phaser.Scene {
       .then(() => this.scene.start('Preload'))
       .catch((err: unknown) => {
         log.error('physics failed to load', err);
-        text.setText('The physics engine failed to load.\nPlease reload the page.').setAlign('center');
+        text.setText(t('boot.failed')).setAlign('center');
       });
   }
 }

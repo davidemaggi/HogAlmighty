@@ -3,6 +3,7 @@ import { bgKey, hintBox, SLINGSHOT_BACK, SLINGSHOT_FRONT } from '../../assets';
 import { resolveDayLevel, todayBlessing, type CampaignDay, type TodayBlessing } from '../../core/campaign';
 import type { Level } from '../../core/data/schemas';
 import { generateValidLevel } from '../../core/gen';
+import { MESSAGES, type MessageKey } from '../../core/i18n';
 import { createBox2DWorld } from '../../core/physics/box2d';
 import { DEFAULT_SIM_CONFIG } from '../../core/sim/config';
 import { Simulation, type SimResult } from '../../core/sim/Simulation';
@@ -10,6 +11,7 @@ import { clampPull, launchVelocity, predictTrajectory } from '../../core/sim/tra
 import { createLogger } from '../../core/util/logger';
 import { dist, type Vec2 } from '../../core/util/vec';
 import { HANDMADE_LEVELS } from '../../levels';
+import { i18n, t } from '../i18n';
 import { drawBackdrop, slingshotPlaceholders } from '../placeholders';
 import { services } from '../services';
 import { COLORS, FONT, HEIGHT, WIDTH, WORLD_PALETTE, css } from '../theme';
@@ -79,7 +81,7 @@ export class GameScene extends Phaser.Scene {
   create(): void {
     this.cameras.main.setBackgroundColor(css(COLORS.panel));
     const waiting = this.add
-      .text(WIDTH / 2, HEIGHT / 2, 'Consecrating the battlefield…', {
+      .text(WIDTH / 2, HEIGHT / 2, t('game.loading'), {
         fontFamily: FONT,
         fontSize: '40px',
         color: css(COLORS.cream),
@@ -92,7 +94,7 @@ export class GameScene extends Phaser.Scene {
       .then(() => waiting.destroy())
       .catch((err: unknown) => {
         log.error('failed to start level', err);
-        waiting.setText('This level could not be prepared.\nPress Esc to go back.').setAlign('center');
+        waiting.setText(t('game.failed')).setAlign('center');
       });
   }
 
@@ -104,7 +106,8 @@ export class GameScene extends Phaser.Scene {
       const day = s.campaign[this.data_.dayIndex];
       if (!day) throw new Error(`No campaign day ${this.data_.dayIndex}`);
       this.day = day;
-      this.blessing = todayBlessing(day, new Date());
+      const blessing = todayBlessing(day, new Date());
+      this.blessing = blessing && { ...blessing, banner: i18n().blessingBanner(day) };
       return resolveDayLevel(day, s.registry, HANDMADE_LEVELS);
     }
     const { seed, depth } = this.data_;
@@ -221,7 +224,7 @@ export class GameScene extends Phaser.Scene {
         this.floatText(
           entity.x,
           entity.y - 30,
-          `+${score.toLocaleString()}`,
+          `+${i18n().number(score)}`,
           entity.kind === 'enemy' ? COLORS.gold : COLORS.cream,
         );
     });
@@ -364,21 +367,40 @@ export class GameScene extends Phaser.Scene {
   hudState(): HudState | null {
     const sim = this.sim;
     if (!sim || !this.level) return null;
-    const subtitle =
-      this.data_.mode === 'campaign' && this.day
-        ? `${this.day.feast ? 'Feast' : 'Day'} of ${this.day.saint}`
-        : 'Endless Purgatory';
+    const { title, subtitle } = this.titles();
     const pig = sim.activePig;
     return {
-      title: this.level.name,
+      title,
       subtitle,
       score: sim.score,
       pigsLeft: sim.pigsRemaining.length,
-      nextPig: sim.pigsRemaining[0] ?? null,
+      nextPig: this.pigName(sim.pigsRemaining[0]),
       blessing: this.blessing,
       canUseAbility:
         sim.phase === 'flying' && !!pig && pig.alive && !pig.abilityUsed && pig.behaviors.length > 0,
     };
+  }
+
+  /** Localised level title and subtitle for the HUD and results. */
+  private titles(): { title: string; subtitle: string } {
+    const tr = i18n();
+    if (this.data_.mode === 'campaign' && this.day) {
+      return {
+        title: tr.dayTitle(this.day),
+        subtitle: t('game.daySubtitle', {
+          date: tr.date(this.day.month, this.day.day),
+          season: tr.seasonName(this.day.world),
+        }),
+      };
+    }
+    const depth = this.data_.mode === 'endless' ? this.data_.depth : 1;
+    return { title: t('game.endlessTitle', { depth }), subtitle: t('game.endlessSubtitle') };
+  }
+
+  private pigName(typeId: string | undefined): string | null {
+    if (!typeId) return null;
+    const key = `pig.${typeId}`;
+    return key in MESSAGES.en ? t(key as MessageKey) : typeId;
   }
 
   /* ------------------------------------------------------------- endings */
@@ -407,7 +429,7 @@ export class GameScene extends Phaser.Scene {
       score,
       baseScore: result.score,
       stars: result.stars,
-      title: this.level?.name ?? '',
+      title: this.titles().title,
       blessing: result.won ? this.blessing?.banner : undefined,
       newBest,
     };

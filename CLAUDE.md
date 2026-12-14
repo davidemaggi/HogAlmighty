@@ -44,6 +44,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/GAME_DESIGN.md](docs/
 
 - Units are pixels with y pointing down (the physics adapter converts to metres at 50 px/m). Angles are in radians. Impulses are in N·s.
 - Use `createLogger('scope')` instead of `console.*`.
+- No hard-coded player-facing text: add a key to both `en` and `it` in `src/core/i18n/messages.ts` and use `t()` / `i18n()` from `src/game/i18n.ts`. Italian is the default locale.
 - Tests sit next to the code (`*.test.ts`). Any change to the sim, levels or generator must keep these green:
   - `levels-winnable.test.ts`: a naive bot must beat every hand-made level.
   - `gen.test.ts`: determinism and validator behaviour.

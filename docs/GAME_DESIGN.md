@@ -89,6 +89,10 @@ The saint list in `src/core/campaign/saints.ts` is a draft based on the Roman/It
 
 A procedural mode that unlocks after the whole campaign is cleared (or with `?dev=1`). Each run starts from a fresh seed; every cleared circle descends one level deeper and gets harder.
 
+## Languages
+
+Italian (default) and English. Flags in the main menu switch language; the choice is saved in the browser. Saints, feasts, seasons, dates and numbers are localised.
+
 ## Out of scope for now
 
 Bosses, audio, PWA/offline, Tauri packaging, flying cherubs, mud trails.
