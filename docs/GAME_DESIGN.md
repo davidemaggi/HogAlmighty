@@ -48,14 +48,18 @@ Enemies are deliberately fragile: any direct pig hit kills, and so does a fall o
 
 ## Materials
 
-| Material | HP  | Impact threshold | Fragility | Score |
-| -------- | --- | ---------------- | --------- | ----- |
-| Glass    | 6   | 0.8              | 1.5       | 300   |
-| Wood     | 18  | 1.5              | 1.0       | 500   |
-| Stone    | 55  | 4                | 0.8       | 1000  |
-| Metal    | 110 | 6                | 0.6       | 1500  |
+Blocks break after a number of **blows**, not after an HP total, so the rule is easy to read while playing:
 
-Damage per contact = `max(0, impulse × attacker multiplier − threshold) × fragility`. Blocks and characters show their "damaged" art at half HP or below.
+| Material | Blows | Impact threshold (N·s) | Extra blow every (N·s) | Score |
+| -------- | ----- | ---------------------- | ---------------------- | ----- |
+| Wood     | 1     | 3.0                    | 6                      | 500   |
+| Glass    | 2     | 1.2                    | 2.5                    | 300   |
+| Stone    | 5     | 3.5                    | 4                      | 1000  |
+| Metal    | 8     | 5                      | 5                      | 1500  |
+
+A contact counts as a blow when `impulse × attacker multiplier` reaches the material's threshold. A hard hit counts as several: `1 + floor((impulse − threshold) / extra)`. The same block takes at most one blow every 0.15 s, so a single crash that sends several contacts in a row is not counted many times. An explosion deals one blow per 25 damage (rounded up). Glass needs two blows but has the lowest threshold, so even a light knock or a falling plank cracks it. Nothing takes damage during the first second while structures settle.
+
+Characters still use HP: damage per contact = `max(0, impulse × attacker multiplier − threshold) × fragility`. Blocks and characters show their "damaged" art at half their blows or HP or below.
 
 ## Scoring and stars
 

@@ -8,6 +8,8 @@ import { DEFAULT_SIM_CONFIG } from '../config';
 import type { LevelInput } from '../../data/schemas';
 import type { Simulation } from '../Simulation';
 import { BehaviorRegistry, createDefaultBehaviorRegistry } from '../behaviors/registry';
+import { blowsFromImpulse } from '../scoring';
+import { MATERIALS } from '../../data/materials';
 
 beforeAll(() => setLogLevel('silent'));
 
@@ -234,5 +236,23 @@ describe('Simulation', () => {
     sim.advance(120);
     expect(enemy.alive).toBe(false);
     sim.destroy();
+  });
+});
+
+describe('material blows', () => {
+  it('turns impulses into blows', () => {
+    expect(blowsFromImpulse(2.9, 3, 6)).toBe(0);
+    expect(blowsFromImpulse(3, 3, 6)).toBe(1);
+    expect(blowsFromImpulse(14.9, 3, 6)).toBe(2);
+    expect(blowsFromImpulse(15, 3, 6)).toBe(3);
+    expect(blowsFromImpulse(2, 3, 6, 2)).toBe(1);
+  });
+
+  it('gives each material its blow count and keeps glass the easiest to crack', () => {
+    const m = Object.fromEntries(MATERIALS.map((x) => [x.id, x]));
+    expect(m.wood!.hits).toBe(1);
+    expect(m.glass!.hits).toBe(2);
+    expect(m.stone!.hits).toBe(5);
+    expect(m.glass!.impactThreshold).toBeLessThan(m.wood!.impactThreshold);
   });
 });

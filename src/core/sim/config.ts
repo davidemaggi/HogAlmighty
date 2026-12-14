@@ -14,6 +14,10 @@ export interface SimConfig {
   maxLaunchSpeed: number;
   /** Seconds at level start during which impacts deal no damage (structures settle). */
   settleGrace: number;
+  /** After a blow, a block ignores further contacts for this long (one crash = one blow). */
+  blowCooldown: number;
+  /** Explosion damage that equals one blow on a block. */
+  explosionDamagePerBlow: number;
   /** A turn ends once every body is slower than these for `restTime` seconds… */
   restLinearSpeed: number;
   restAngularSpeed: number;
@@ -39,6 +43,8 @@ export const DEFAULT_SIM_CONFIG: Readonly<SimConfig> = {
   minPull: 20,
   maxLaunchSpeed: 1250,
   settleGrace: 1,
+  blowCooldown: 0.15,
+  explosionDamagePerBlow: 25,
   restLinearSpeed: 12,
   restAngularSpeed: 0.2,
   restTime: 0.75,

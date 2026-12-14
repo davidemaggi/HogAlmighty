@@ -10,7 +10,7 @@ import { createDefaultBehaviorRegistry, type BehaviorRegistry } from './behavior
 import type { BehaviorContext, BehaviorInstance, ImpactInfo, SimulationApi } from './behaviors/types';
 import { DEFAULT_SIM_CONFIG, type SimConfig } from './config';
 import type { BlockEntity, EnemyEntity, Entity, PigEntity } from './entities';
-import { computeStars, impactDamage, impactImpulse, type Stars } from './scoring';
+import { blowsFromImpulse, computeStars, impactDamage, impactImpulse, type Stars } from './scoring';
 import { launchVelocity } from './trajectory';
 import { blankState } from '../physics/box2d';
 
@@ -64,6 +64,8 @@ export class Simulation {
   private nextEntityId = 1;
   private readonly api: SimulationApi;
   private readonly scratch = blankState();
+  /** Sim time of each block's last blow, for `blowCooldown`. */
+  private readonly lastBlow = new Map<number, number>();
 
   private _phase: SimPhase = 'aiming';
   private _time = 0;
@@ -296,7 +298,7 @@ export class Simulation {
           b.y,
           b.angle,
           Math.hypot(def.widthPx, def.heightPx) / 2,
-          material.hp,
+          material.hits,
         ),
         kind: 'block',
         def,
@@ -411,12 +413,18 @@ export class Simulation {
         }
         if (grace || self.kind === 'pig') continue;
         const mult = other?.kind === 'pig' ? other.type.impactMultiplier : 1;
-        const [threshold, fragility] =
-          self.kind === 'block'
-            ? [self.material.impactThreshold, self.material.fragility]
-            : [self.type.impactThreshold, 1];
-        const dmg = impactDamage(impulse, threshold, fragility, mult);
-        if (dmg > 0) this.applyDamage(self, dmg, other);
+        if (self.kind === 'block') {
+          const m = self.material;
+          const blows = blowsFromImpulse(impulse, m.impactThreshold, m.heavyImpulse, mult);
+          if (blows === 0) continue;
+          const last = this.lastBlow.get(self.id) ?? -Infinity;
+          if (this._time - last < this.config.blowCooldown) continue;
+          this.lastBlow.set(self.id, this._time);
+          this.applyDamage(self, blows, other);
+        } else {
+          const dmg = impactDamage(impulse, self.type.impactThreshold, 1, mult);
+          if (dmg > 0) this.applyDamage(self, dmg, other);
+        }
       }
     }
   }
@@ -618,7 +626,13 @@ export class Simulation {
         for (const t of sim.api.entitiesWithin(x, y, radius)) {
           if (t === source) continue;
           const d = Math.max(0, dist(t, { x, y }) - t.radius * 0.5);
-          sim.applyDamage(t, damage * Math.max(0, 1 - d / radius), source);
+          const amount = damage * Math.max(0, 1 - d / radius);
+          // Blocks count blows, not damage points.
+          sim.applyDamage(
+            t,
+            t.kind === 'block' ? Math.ceil(amount / sim.config.explosionDamagePerBlow) : amount,
+            source,
+          );
         }
       },
       damage(target, amount, source) {

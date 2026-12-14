@@ -65,7 +65,7 @@ flowchart TD
 - Fixed step: `dt = 1/60 s`, 4 Box2D sub-steps. `GameScene` keeps an accumulator and runs at most 6 steps per rendered frame.
 - Every random choice in gameplay or generation comes from `Rng` seeded by the level. `Math.random` is banned by ESLint. `freshSeed()` (crypto) is only used to pick a new Endless seed.
 - The same seed and the same inputs produce the same level and the same outcome. `gen.test.ts` asserts this for the generator.
-- Damage is computed from the impact impulse: `max(0, impulse × attackerMultiplier − threshold) × fragility`, applied against material or enemy HP.
+- Blocks break after a number of blows (`material.hits`). `blowsFromImpulse` in `scoring.ts` turns an impact impulse into 0 or more blows (`threshold`, `heavyImpulse`), with a per-block `blowCooldown`. Enemies take HP damage: `max(0, impulse × attackerMultiplier − threshold) × fragility`.
 
 ## Levels
 
