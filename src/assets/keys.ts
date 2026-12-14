@@ -2,6 +2,8 @@
 export const charKey = (id: string, state: string): string => `char:${id}:${state}`;
 export const blockKey = (id: string, state: string): string => `block:${id}:${state}`;
 export const bgKey = (world: number): string => `bg:world-${world}`;
+export const RESULTS_WIN = 'bg:results-win';
+export const RESULTS_LOSE = 'bg:results-lose';
 export const SLINGSHOT_BACK = 'ui:slingshot-back';
 export const SLINGSHOT_FRONT = 'ui:slingshot-front';
 

@@ -1,10 +1,12 @@
 import type Phaser from 'phaser';
+import { RESULTS_LOSE, RESULTS_WIN } from '../assets';
 import { mascot } from './decor';
 import { COLORS, HEIGHT, WIDTH } from './theme';
 
 /**
  * Procedural results-screen scenery: angelic trumpets and rays of light for a win, Golgotha under a
- * stormy sky for a loss. Drawn with Graphics so it needs no art files.
+ * stormy sky for a loss. Uses the painted `bg:results-win` / `bg:results-lose` when present and draws
+ * everything with Graphics otherwise.
  */
 
 function lerpColor(a: number, b: number, k: number): number {
@@ -77,7 +79,19 @@ function trumpet(
 }
 
 /** Rays of light, two trumpets blowing toward the title, cherubs and rising sparkles. */
+/** Painted backdrop (cover-fit) when the art exists; the procedural scene is the fallback. */
+function paintedBackdrop(scene: Phaser.Scene, key: string): boolean {
+  if (!scene.textures.exists(key)) return false;
+  const img = scene.add.image(WIDTH / 2, HEIGHT / 2, key);
+  img.setScale(Math.max(WIDTH / img.width, HEIGHT / img.height));
+  return true;
+}
+
 export function heavenScene(scene: Phaser.Scene): void {
+  if (paintedBackdrop(scene, RESULTS_WIN)) {
+    sparkles(scene);
+    return;
+  }
   skyGradient(scene, 0x2f4f9e, 0x8c5aa0);
   const cx = WIDTH / 2;
 
@@ -123,7 +137,11 @@ export function heavenScene(scene: Phaser.Scene): void {
     flip: true,
   });
 
-  // Sparkles drifting upward.
+  sparkles(scene);
+}
+
+/** Sparkles drifting upward. */
+function sparkles(scene: Phaser.Scene): void {
   const rs = seq(97);
   for (let i = 0; i < 26; i++) {
     const x = 60 + rs() * (WIDTH - 120);
@@ -150,6 +168,10 @@ function cross(g: Phaser.GameObjects.Graphics, x: number, base: number, h: numbe
 
 /** Stormy sky, a pale sun behind the clouds, the hill of Golgotha with three crosses. */
 export function golgothaScene(scene: Phaser.Scene): void {
+  if (paintedBackdrop(scene, RESULTS_LOSE)) {
+    lightning(scene);
+    return;
+  }
   skyGradient(scene, 0x1a1020, 0x6b2a2a);
   scene.add.circle(240, 560, 220, 0xe08a4a, 0.18);
   scene.add.circle(240, 560, 120, 0xf0b070, 0.25);
@@ -170,7 +192,12 @@ export function golgothaScene(scene: Phaser.Scene): void {
     });
   }
 
-  // Lightning flash now and then.
+  lightning(scene);
+  golgotha(scene);
+}
+
+/** Lightning flash now and then. */
+function lightning(scene: Phaser.Scene): void {
   const flash = scene.add.rectangle(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT, 0xfff4e0, 0);
   scene.tweens.chain({
     targets: flash,
@@ -183,7 +210,9 @@ export function golgothaScene(scene: Phaser.Scene): void {
       { alpha: 0, duration: 400 },
     ],
   });
+}
 
+function golgotha(scene: Phaser.Scene): void {
   const g = scene.add.graphics();
   // Far hills, then Golgotha on the left with the crosses (clear of the buttons).
   g.fillStyle(0x24141f, 1);

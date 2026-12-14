@@ -10,7 +10,17 @@ import {
   type PhysicsHint,
 } from '../core/data/schemas';
 import { createLogger } from '../core/util/logger';
-import { ASSET_ROOT, bgKey, blockKey, charKey, SLINGSHOT_BACK, SLINGSHOT_FRONT, WORLD_COUNT } from './keys';
+import {
+  ASSET_ROOT,
+  bgKey,
+  blockKey,
+  charKey,
+  RESULTS_LOSE,
+  RESULTS_WIN,
+  SLINGSHOT_BACK,
+  SLINGSHOT_FRONT,
+  WORLD_COUNT,
+} from './keys';
 
 const log = createLogger('assets');
 
@@ -184,6 +194,8 @@ export function buildAssetManifest(input: ManifestInput): AssetManifest {
   for (let w = 1; w <= WORLD_COUNT; w++) {
     images.push({ key: bgKey(w), url: `${ASSET_ROOT}/backgrounds/world-${w}.png` });
   }
+  images.push({ key: RESULTS_WIN, url: `${ASSET_ROOT}/backgrounds/results-win.png` });
+  images.push({ key: RESULTS_LOSE, url: `${ASSET_ROOT}/backgrounds/results-lose.png` });
   images.push({ key: SLINGSHOT_BACK, url: `${ASSET_ROOT}/ui/slingshot-back.png` });
   images.push({ key: SLINGSHOT_FRONT, url: `${ASSET_ROOT}/ui/slingshot-front.png` });
 
