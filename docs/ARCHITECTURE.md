@@ -79,6 +79,12 @@ Campaign days resolve through `resolveDayLevel`: a hand-made JSON if one exists 
 2. `PreloadScene` fetches the art JSON with `fetch` + try/catch (the dev server may answer with HTML), builds the manifest, queues images with `maxRetries = 0`, then builds the registry, progress store and campaign into `services()`.
 3. Every texture lookup walks a chain: requested state → base state (`idle` / `intact`) → procedural placeholder (`ph:` keys). Missing or broken art is logged and never fatal.
 
+## Audio, PWA and deploy
+
+- `src/game/audio.ts` synthesises music and effects with Web Audio. The context starts on the first user gesture and is suspended while the page is hidden. Files in `assets/audio/` override sounds when present.
+- `public/manifest.webmanifest`, `public/icons/` and `public/sw.js` make the game installable. The service worker (registered only in production builds by `src/game/platform.ts`) is network-first for the page and cache-first for everything else, so the game plays offline after one visit. Bump `CACHE` in `sw.js` to drop old caches.
+- `vite.config.ts` uses `base: './'`, so the build works from any sub-path. `.github/workflows/pages.yml` tests, builds and deploys `dist/` to GitHub Pages on every push to `main` (enable it once under Settings → Pages → Source: GitHub Actions).
+
 ## Testing
 
 Vitest runs headless in Node. Key suites:

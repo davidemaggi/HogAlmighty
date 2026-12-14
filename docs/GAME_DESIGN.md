@@ -98,6 +98,18 @@ A procedural mode that unlocks after the whole campaign is cleared (or with `?de
 
 Italian (default) and English. Flags in the main menu switch language; the choice is saved in the browser. Saints, feasts, seasons, dates and numbers are localised.
 
+## Audio
+
+Synthesised with Web Audio, no files needed: a small sacred-dance loop (organ, lute, frame drum, tambourine) for the menu and for levels, rubber-band creak while aiming, twang and whoosh on launch, pig grunts, wood/stone/glass/metal breaks, a choir "ah" when an enemy falls, angelic trumpets plus a sung "alleluia" on victory and a sad trombone over a low organ on defeat. The speaker button (or `M`) mutes everything; the choice is saved. Real recordings can replace any sound, see [ASSET_CONTRACT.md](ASSET_CONTRACT.md#audio-optional).
+
+## Results screen
+
+Victory shows rays of light, two angelic trumpets with banners, cherubs and rising sparkles. Defeat shows Golgotha with three crosses under a stormy sky with lightning. Both are drawn in code.
+
+## Mobile and install
+
+The game is a PWA: it can be installed to the home screen and plays offline after the first visit. On phones it runs in landscape; in portrait an overlay asks to rotate the device, and the first tap goes fullscreen when the browser allows it. The canvas keeps a 16:9 frame and letterboxes on wider screens.
+
 ## Out of scope for now
 
-Bosses, audio, PWA/offline, Tauri packaging, flying cherubs, mud trails.
+Tauri packaging, flying cherubs, mud trails.

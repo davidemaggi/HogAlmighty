@@ -16,6 +16,7 @@ All paths are relative to `public/assets/`. A leading `/` in a JSON path is acce
 | `backgrounds/world-{1..5}.png` | One background per season                |
 | `ui/slingshot-back.png`        | Slingshot part drawn behind the pig      |
 | `ui/slingshot-front.png`       | Slingshot part drawn in front of the pig |
+| `audio/{id}.mp3\|ogg\|wav`     | Optional sound/music override (below)    |
 
 ## characters.json
 
@@ -121,6 +122,25 @@ Either a bare array or `{ "blocks": [...] }`. Entries override the built-in cata
 | `world-5.png` | Advent |
 
 Generated Endless levels (world 0) use a procedural backdrop. A missing background falls back to the procedural one for that season.
+
+## Audio (optional)
+
+Every sound is synthesised in code (`src/game/audio.ts`), so no audio file is required. A file at `audio/{id}.mp3` (or `.ogg`, `.wav`) replaces the synthesised version of that id. Missing or undecodable files are ignored.
+
+| Id           | When                                         | Suggested length |
+| ------------ | -------------------------------------------- | ---------------- |
+| `music-menu` | Menu and calendar, loops                     | 30–90 s loop     |
+| `music-game` | During a level, loops                        | 30–90 s loop     |
+| `stretch`    | Pulling the slingshot (repeats as it grows)  | < 0.2 s          |
+| `launch`     | Slingshot release                            | < 0.5 s          |
+| `grunt`      | Pig launched / first impact (pitch varied)   | < 0.5 s          |
+| `hit`        | A block takes damage                         | < 0.2 s          |
+| `break`      | A block is destroyed                         | < 0.5 s          |
+| `enemy`      | An enemy is defeated                         | < 1 s            |
+| `boom`       | Explosion ability                            | < 1.5 s          |
+| `alleluia`   | Choir "alleluia" (part of the win sound)     | 2–4 s            |
+| `win`        | Level won (trumpets; replaces fanfare+choir) | 3–6 s            |
+| `lose`       | Level lost                                   | 2–4 s            |
 
 ## Texture keys (for code)
 
