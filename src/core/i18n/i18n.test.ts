@@ -46,10 +46,10 @@ describe('i18n', () => {
     const it_ = createTranslator('it');
     const en = createTranslator('en');
     expect(it_.dayTitle(jan17)).toBe("Sant'Antonio abate");
-    expect(en.dayTitle(jan17)).toBe('St. Anthony the Abbot');
+    expect(en.dayTitle(jan17)).toBe('St. Antony, Abbot');
     expect(it_.dayTitle(christmas)).toBe('Natale — Gesù Bambino');
     expect(it_.blessingBanner(christmas)).toBe('Oggi è Natale! I cieli ti guardano.');
-    expect(en.blessingBanner(jan17)).toContain('St. Anthony the Abbot');
+    expect(en.blessingBanner(jan17)).toContain('St. Antony, Abbot');
   });
 });
 
