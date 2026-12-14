@@ -1,0 +1,17 @@
+{
+  "pig-male": {
+    "width": 256,
+    "height": 256,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "physics": {
+      "shape": "circle",
+      "radius": 105
+    },
+    "states": {
+      "idle": "/assets/characters/pig-male/idle.png"
+    }
+  }
+}
