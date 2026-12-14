@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { audio } from '../audio';
+import { panel } from '../decor';
+import { golgothaScene, heavenScene } from '../results-art';
 import { freshSeed } from '../env';
 import { i18n, t } from '../i18n';
 import { services } from '../services';
@@ -23,8 +26,13 @@ export class ResultsScene extends Phaser.Scene {
   }
 
   create(data: ResultsData): void {
+    audio().music(null);
+    audio().play(data.won ? 'win' : 'lose');
     this.cameras.main.setBackgroundColor(css(COLORS.panel));
+    if (data.won) heavenScene(this);
+    else golgothaScene(this);
     const cx = WIDTH / 2;
+    panel(this, cx - 640, 90, 1280, 580, 0.45);
     const tr = i18n();
     title(this, cx, 170, data.won ? t('results.win') : t('results.lose'), 120).setColor(
       css(data.won ? COLORS.gold : COLORS.pink),
