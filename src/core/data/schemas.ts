@@ -98,6 +98,8 @@ export const EnemyTypeSchema = z.object({
   id,
   name: z.string(),
   characterId: id,
+  /** Character drawn (and sized) instead while `characterId` has no art yet. */
+  standIn: id.optional(),
   hp: positive,
   impactThreshold: z.number().min(0),
   density: positive,

@@ -37,6 +37,11 @@ export interface RegistryOverrides {
   pigs?: readonly unknown[];
   enemies?: readonly unknown[];
   materials?: readonly unknown[];
+  /**
+   * Character ids that have art (the keys of characters.json). When given, enemies whose
+   * character is missing but whose `standIn` is present use the stand-in instead.
+   */
+  availableArt?: readonly string[];
 }
 
 function byId<T extends { id: string }>(items: Iterable<T>): Map<string, T> {
@@ -48,7 +53,17 @@ function byId<T extends { id: string }>(items: Iterable<T>): Map<string, T> {
 export function createContentRegistry(overrides: RegistryOverrides = {}): ContentRegistry {
   const materials = byId([...MATERIALS, ...(overrides.materials ?? []).map((m) => MaterialSchema.parse(m))]);
   const pigs = byId([...PIG_TYPES, ...(overrides.pigs ?? [])].map((p) => PigTypeSchema.parse(p)));
-  const enemies = byId([...ENEMY_TYPES, ...(overrides.enemies ?? [])].map((e) => EnemyTypeSchema.parse(e)));
+  const art = overrides.availableArt ? new Set(overrides.availableArt) : null;
+  const enemies = byId(
+    [...ENEMY_TYPES, ...(overrides.enemies ?? [])].map((raw) => {
+      const e = EnemyTypeSchema.parse(raw);
+      if (art && e.standIn && !art.has(e.characterId) && art.has(e.standIn)) {
+        log.debug(`enemy "${e.id}" has no art yet; drawn as "${e.standIn}"`);
+        return { ...e, characterId: e.standIn };
+      }
+      return e;
+    }),
+  );
 
   const blocks = byId(DEFAULT_BLOCKS);
   for (const b of overrides.blocks ?? []) {

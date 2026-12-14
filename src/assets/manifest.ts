@@ -191,7 +191,7 @@ export function buildAssetManifest(input: ManifestInput): AssetManifest {
     characters,
     blocks,
     images,
-    registryOverrides: { blocks, characterHints: hints },
+    registryOverrides: { blocks, characterHints: hints, availableArt: Object.keys(hints) },
     warnings,
   };
 }
