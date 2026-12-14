@@ -71,7 +71,7 @@ Points come from destroyed blocks and defeated enemies, plus 10,000 per unused p
 
 The campaign is a year. Each of the 366 days (29 February included) is a level named after its saint, e.g. "St. Macrina".
 
-- **Hybrid content.** Some days are hand-made levels; every other day is generated from a fixed seed, so it is identical for every player. Difficulty ramps from easy in January to hard in December.
+- **Hybrid content.** Some days are hand-made levels; every other day is generated from a fixed seed, so it is identical for every player. Difficulty ramps from easy in January to hard in December. Scenery follows its own rhythm: the day after a boss feast is bare, and each day on the way to the next feast adds more (shields, stacks, spires, upper storeys, hills, sometimes one more structure), up to a packed feast day. The build-up uses the feast dates of a reference year, so a day's level never changes between years.
 - **Every day is open.** Any day can be played at any time; the calendar opens on the current month and highlights today. Cleared days turn green.
 - **Today's blessing.** Playing the day that matches the real date shows a banner and doubles the score.
 

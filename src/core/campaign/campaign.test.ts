@@ -3,6 +3,7 @@ import {
   buildCampaign,
   CAMPAIGN_LENGTH,
   dayForDate,
+  dayRichness,
   easterSunday,
   FEASTS,
   feastDate,
@@ -129,5 +130,24 @@ describe('calendar campaign', () => {
     expect(a.id).toBe(days[45]?.levelId);
     expect(a.name).toBe(days[45]?.saint);
     expect(a.world).toBe(1);
+  });
+});
+
+describe('scenery richness', () => {
+  it('builds up towards each boss feast and starts bare after it', () => {
+    expect(dayRichness(10, [5, 20])).toBeCloseTo(0.1 + 0.9 * (5 / 15));
+    expect(dayRichness(20, [5, 20])).toBe(1);
+    expect(dayRichness(6, [5, 20])).toBeLessThan(dayRichness(19, [5, 20]));
+
+    const days = buildCampaign({ year: 2026 });
+    const feast = days.find((d) => d.feast && d.index > 30)!;
+    const before = days[feast.index - 1]!.source;
+    const after = days[feast.index + 1]!.source;
+    expect(feast.source).toMatchObject({ kind: 'generated', richness: 1 });
+    expect(before.kind === 'generated' && after.kind === 'generated').toBe(true);
+    if (before.kind === 'generated' && after.kind === 'generated') {
+      expect(before.richness).toBeGreaterThan(0.8);
+      expect(after.richness).toBeLessThan(0.3);
+    }
   });
 });

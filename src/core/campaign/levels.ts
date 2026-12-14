@@ -25,6 +25,7 @@ export async function resolveDayLevel(
     {
       seed: day.source.seed,
       difficulty: day.source.difficulty,
+      richness: day.source.richness,
       id: day.levelId,
       name: day.title,
       world: day.world,

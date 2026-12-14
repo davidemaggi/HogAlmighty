@@ -8,6 +8,12 @@ export interface GeneratorOptions {
   seed: number;
   /** 0 (trivial) .. 1 (brutal). */
   difficulty: number;
+  /**
+   * 0 (bare) .. 1 (packed): how much scenery to build (shields, stacks, spires, storeys, hills),
+   * independent of the number of enemies. The campaign raises it on the way to each boss feast.
+   * Defaults to a mid value that grows with difficulty.
+   */
+  richness?: number;
   id?: string;
   name?: string;
   /** Campaign world for art/background purposes; 0 = procedural mode. */
@@ -36,6 +42,7 @@ type Template = (ctx: TemplateCtx, left: number) => Built;
 interface TemplateCtx {
   rng: Rng;
   difficulty: number;
+  richness: number;
   dims: Dims;
   material: () => string;
   /** Random enemy from the season cast; `steady` excludes round ones (they roll off ledges). */
@@ -49,7 +56,10 @@ interface TemplateCtx {
 /** Arched tower: `floors` storeys of two pillars + a long plank, enemies inside and on top. */
 const tower: Template = (ctx, left) => {
   const { rng, dims } = ctx;
-  const floors = rng.int(2, 2 + Math.round(ctx.difficulty * 2));
+  const floors = Math.min(
+    4,
+    rng.int(ctx.richness < 0.35 ? 1 : 2, 2 + Math.round(ctx.difficulty * 2) + (ctx.richness > 0.8 ? 1 : 0)),
+  );
   const span = dims.plank.w;
   const cx = left + span / 2;
   const pillarOffset = span / 2 - dims.pillar.w / 2 - 2;
@@ -82,7 +92,7 @@ const tower: Template = (ctx, left) => {
     const t = ctx.enemy(topPair);
     enemies.push({ type: t, x: cx + dx, y: base - ctx.enemyHalfHeight(t), angle: 0 });
     // A spire at each end of the roof when a single, narrow figure leaves room for them.
-    if (!topPair && ctx.enemyHalfWidth(t) <= 40 && rng.chance(0.7)) {
+    if (!topPair && ctx.enemyHalfWidth(t) <= 40 && rng.chance(0.3 + ctx.richness * 0.6)) {
       const capMat = ctx.material();
       for (const sx of [-1, 1]) {
         const tx = cx + sx * (span / 2 - dims.block.w / 2);
@@ -114,7 +124,7 @@ const chapel: Template = (ctx, left) => {
     });
   }
   const pillarXs = [left + pw / 2 + 2, left + span, left + 2 * span - pw / 2 - 2];
-  const storeys = rng.chance(0.45 + ctx.difficulty * 0.4) ? 2 : 1;
+  const storeys = rng.chance(0.15 + ctx.difficulty * 0.3 + ctx.richness * 0.45) ? 2 : 1;
   let roof = ctx.base;
   for (let st = 0; st < storeys; st++) {
     if (st > 0) {
@@ -208,7 +218,7 @@ const column: Template = (ctx, left) => {
 /** Stepped pyramid of square blocks; enemy on top, sometimes on the shoulders. */
 const pyramid: Template = (ctx, left) => {
   const { rng, dims } = ctx;
-  const rows = rng.int(3, 3 + Math.round(ctx.difficulty * 2));
+  const rows = rng.int(ctx.richness < 0.35 ? 2 : 3, 3 + Math.round(ctx.difficulty * 2));
   const mat = ctx.material();
   const blocks: LevelBlock[] = [];
   const enemies: LevelEnemy[] = [];
@@ -357,6 +367,7 @@ function dimsFrom(reg: ContentRegistry): Dims {
  */
 export function generateLevel(opts: GeneratorOptions, reg: ContentRegistry): Level {
   const difficulty = Math.min(1, Math.max(0, opts.difficulty));
+  const richness = Math.min(1, Math.max(0, opts.richness ?? 0.4 + 0.5 * difficulty));
   const rng = new Rng(opts.seed);
   const dims = dimsFrom(reg);
 
@@ -375,6 +386,7 @@ export function generateLevel(opts: GeneratorOptions, reg: ContentRegistry): Lev
   const ctx: TemplateCtx = {
     rng,
     difficulty,
+    richness,
     dims,
     material: () => weighted(rng, materials).id,
     enemy: (steady = false) => weighted(rng, steady ? steadyTypes : enemyTypes).id,
@@ -391,7 +403,9 @@ export function generateLevel(opts: GeneratorOptions, reg: ContentRegistry): Lev
     base: GROUND_Y,
   };
 
-  const structureCount = rng.int(2, 2 + Math.round(difficulty * 1.5));
+  // Packed days (close to a boss) sometimes get one more structure.
+  const structureCount =
+    rng.int(2, 2 + Math.round(difficulty * 1.5)) + (rng.chance(Math.max(0, richness - 0.7)) ? 1 : 0);
   const blocks: LevelBlock[] = [];
   const enemies: LevelEnemy[] = [];
   let x = rng.int(1050, 1200);
@@ -400,7 +414,7 @@ export function generateLevel(opts: GeneratorOptions, reg: ContentRegistry): Lev
   const terrain: Terrain[] = [];
   for (let i = 0; i < structureCount; i++) {
     // Sometimes the structure stands on a hill: a plateau with a ramp on each side.
-    const hill = rng.chance(0.3 + difficulty * 0.3) ? rng.int(2, 4) * 30 : 0;
+    const hill = rng.chance(0.05 + difficulty * 0.15 + richness * 0.5) ? rng.int(2, 4) * 30 : 0;
     const run = Math.round(hill / Math.tan(HILL_SLOPE));
     const rampStart = x;
     x += run;
@@ -408,7 +422,7 @@ export function generateLevel(opts: GeneratorOptions, reg: ContentRegistry): Lev
     if (hill) x += 20;
     ctx.base = GROUND_Y - hill;
     // A shield of blocks in front of the structure, to knock through first.
-    if (rng.chance(0.35 + difficulty * 0.35)) {
+    if (rng.chance(0.05 + difficulty * 0.25 + richness * 0.55)) {
       const mat = ctx.material();
       const rows = rng.int(1, 2);
       for (let r = 0; r < rows; r++) {
@@ -443,7 +457,7 @@ export function generateLevel(opts: GeneratorOptions, reg: ContentRegistry): Lev
       // Someone loitering on the ground between structures.
       const t = ctx.enemy();
       enemies.push({ type: t, x: mid, y: GROUND_Y - ctx.enemyHalfHeight(t), angle: 0 });
-    } else if (rng.chance(0.65)) {
+    } else if (rng.chance(richness * 0.9)) {
       // Otherwise a little stack of blocks with a triangle on top, so the gap isn't empty.
       const mat = ctx.material();
       const n = rng.int(1, 2);

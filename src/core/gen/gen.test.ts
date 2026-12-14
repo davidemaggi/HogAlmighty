@@ -161,3 +161,14 @@ describe('season casts', () => {
     expect(reg.enemies.get('cardinal')?.characterId).toBe('cardinal');
   });
 });
+
+describe('richness', () => {
+  it('builds more scenery on rich days with the same seeds', () => {
+    const reg = createContentRegistry();
+    const count = (richness: number) =>
+      Array.from({ length: 12 }, (_, i) =>
+        generateLevel({ seed: 900 + i, difficulty: 0.5, world: 2, richness }, reg),
+      ).reduce((n, l) => n + l.blocks.length, 0);
+    expect(count(1)).toBeGreaterThan(count(0.1) * 1.3);
+  });
+});

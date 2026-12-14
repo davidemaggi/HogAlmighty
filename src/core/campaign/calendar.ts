@@ -11,7 +11,8 @@ import { hashString } from '../util/rng';
 export type DayKey = `${string}-${string}`; // 'MM-DD'
 
 export type DaySource =
-  { kind: 'handmade'; levelId: string } | { kind: 'generated'; seed: number; difficulty: number };
+  | { kind: 'handmade'; levelId: string }
+  | { kind: 'generated'; seed: number; difficulty: number; richness: number };
 
 export interface CampaignDay {
   /** 0..365 position in the campaign. */
@@ -46,6 +47,8 @@ export const SEASONS: readonly Season[] = [
 ];
 
 export const CAMPAIGN_LENGTH = 366;
+/** Year whose feast dates shape the scenery build-up (see `dayRichness`). */
+const RICHNESS_REFERENCE_YEAR = 2026;
 
 /** Hand-made levels that override generated days, keyed by `MM-DD`. */
 export const DEFAULT_HANDMADE: Readonly<Record<string, string>> = {
@@ -116,7 +119,12 @@ export function buildCampaign(opts: CampaignOptions): CampaignDay[] {
       const source: DaySource =
         handmadeId && !feast
           ? { kind: 'handmade', levelId: handmadeId }
-          : { kind: 'generated', seed: daySeed(levelId), difficulty: dayDifficulty(index, !!feast) };
+          : {
+              kind: 'generated',
+              seed: daySeed(levelId),
+              difficulty: dayDifficulty(index, !!feast),
+              richness: 0,
+            };
       days.push({
         index,
         key,
@@ -131,7 +139,30 @@ export function buildCampaign(opts: CampaignOptions): CampaignDay[] {
       });
     }
   }
+  // Scenery builds up on the way to each boss feast, then starts bare again. Feast positions come
+  // from a fixed reference year so a day's level stays the same every year (movable feasts are
+  // a few days off in other years); the feast days themselves are always the richest.
+  const feastIdx = FEASTS.map((f) => {
+    const d = feastDate(f, RICHNESS_REFERENCE_YEAR);
+    return DAYS_IN_MONTH.slice(0, d.month - 1).reduce((a, b) => a + b, 0) + d.day - 1;
+  });
+  for (const day of days) {
+    if (day.source.kind !== 'generated') continue;
+    day.source.richness = day.feast ? 1 : dayRichness(day.index, feastIdx);
+  }
   return days;
+}
+
+/**
+ * 0.1 the day after a feast (or on 1 January) rising to 1 on the next feast; days after the last
+ * feast of the year keep rising towards the end of the calendar.
+ */
+export function dayRichness(index: number, feastIndices: readonly number[]): number {
+  if (feastIndices.includes(index)) return 1;
+  const prev = Math.max(-1, ...feastIndices.filter((f) => f < index));
+  const next = Math.min(CAMPAIGN_LENGTH, ...feastIndices.filter((f) => f > index));
+  const t = (index - prev) / (next - prev);
+  return 0.1 + 0.9 * t;
 }
 
 /**
