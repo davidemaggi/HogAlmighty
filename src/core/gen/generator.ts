@@ -1,6 +1,6 @@
 import type { ContentRegistry } from '../data/registry';
 import { characterHint } from '../data/registry';
-import { LevelSchema, type Level, type LevelBlock, type LevelEnemy } from '../data/schemas';
+import { LevelSchema, type Level, type LevelBlock, type LevelEnemy, type Terrain } from '../data/schemas';
 import { Rng } from '../util/rng';
 import { hintRadius } from '../sim/Simulation';
 
@@ -42,18 +42,20 @@ interface TemplateCtx {
   enemy: (steady?: boolean) => string;
   enemyHalfHeight: (type: string) => number;
   enemyHalfWidth: (type: string) => number;
+  /** Surface the structure stands on: the ground, or the top of a hill. */
+  base: number;
 }
 
 /** Arched tower: `floors` storeys of two pillars + a long plank, enemies inside and on top. */
 const tower: Template = (ctx, left) => {
   const { rng, dims } = ctx;
-  const floors = rng.int(1, 1 + Math.round(ctx.difficulty * 2));
+  const floors = rng.int(2, 2 + Math.round(ctx.difficulty * 2));
   const span = dims.plank.w;
   const cx = left + span / 2;
   const pillarOffset = span / 2 - dims.pillar.w / 2 - 2;
   const blocks: LevelBlock[] = [];
   const enemies: LevelEnemy[] = [];
-  let base = GROUND_Y;
+  let base = ctx.base;
   for (let f = 0; f < floors; f++) {
     const mat = ctx.material();
     for (const dx of [-pillarOffset, pillarOffset]) {
@@ -79,6 +81,14 @@ const tower: Template = (ctx, left) => {
   for (const dx of topPair ? [-55, 55] : [0]) {
     const t = ctx.enemy(topPair);
     enemies.push({ type: t, x: cx + dx, y: base - ctx.enemyHalfHeight(t), angle: 0 });
+    // A spire at each end of the roof when a single, narrow figure leaves room for them.
+    if (!topPair && ctx.enemyHalfWidth(t) <= 40 && rng.chance(0.7)) {
+      const capMat = ctx.material();
+      for (const sx of [-1, 1]) {
+        const tx = cx + sx * (span / 2 - dims.block.w / 2);
+        blocks.push({ block: `${capMat}-triangle`, x: tx, y: base - dims.block.h / 2, angle: 0 });
+      }
+    }
   }
   return { blocks, enemies, width: span };
 };
@@ -92,23 +102,45 @@ const chapel: Template = (ctx, left) => {
   const enemies: LevelEnemy[] = [];
   const mat = ctx.material();
   for (const x of [left + pw / 2 + 2, left + span, left + 2 * span - pw / 2 - 2]) {
-    blocks.push({ block: `${mat}-pillar`, x, y: GROUND_Y - dims.pillar.h / 2, angle: 0 });
+    blocks.push({ block: `${mat}-pillar`, x, y: ctx.base - dims.pillar.h / 2, angle: 0 });
   }
   for (const bay of [0, 1]) {
     const t = ctx.enemy();
     enemies.push({
       type: t,
       x: left + span / 2 + bay * span,
-      y: GROUND_Y - ctx.enemyHalfHeight(t),
+      y: ctx.base - ctx.enemyHalfHeight(t),
       angle: 0,
     });
   }
-  const roofMat = ctx.material();
-  const plankY = GROUND_Y - dims.pillar.h - dims.plank.h / 2;
-  for (const bay of [0, 1]) {
-    blocks.push({ block: `${roofMat}-plank-long`, x: left + span / 2 + bay * span, y: plankY, angle: 0 });
+  const pillarXs = [left + pw / 2 + 2, left + span, left + 2 * span - pw / 2 - 2];
+  const storeys = rng.chance(0.45 + ctx.difficulty * 0.4) ? 2 : 1;
+  let roof = ctx.base;
+  for (let st = 0; st < storeys; st++) {
+    if (st > 0) {
+      // Upper gallery: pillars on the roof, a faithful in each bay now and then.
+      const upMat = ctx.material();
+      for (const x of pillarXs) {
+        blocks.push({ block: `${upMat}-pillar`, x, y: roof - dims.pillar.h / 2, angle: 0 });
+      }
+      for (const bay of [0, 1]) {
+        if (!rng.chance(0.5 + ctx.difficulty * 0.3)) continue;
+        const t = ctx.enemy(true);
+        enemies.push({
+          type: t,
+          x: left + span / 2 + bay * span,
+          y: roof - ctx.enemyHalfHeight(t),
+          angle: 0,
+        });
+      }
+    }
+    const roofMat = ctx.material();
+    const plankY = roof - dims.pillar.h - dims.plank.h / 2;
+    for (const bay of [0, 1]) {
+      blocks.push({ block: `${roofMat}-plank-long`, x: left + span / 2 + bay * span, y: plankY, angle: 0 });
+    }
+    roof = plankY - dims.plank.h / 2;
   }
-  const roof = plankY - dims.plank.h / 2;
   // Bell tower in the middle, a faithful on each side of it.
   blocks.push({ block: `${ctx.material()}-block`, x: left + span, y: roof - dims.block.h / 2, angle: 0 });
   const towerTop = roof - dims.block.h;
@@ -136,21 +168,21 @@ const crowd: Template = (ctx, left) => {
   const wallMat = ctx.material();
   const wallRows = rng.int(1, 2);
   for (let r = 0; r < wallRows; r++) {
-    blocks.push({ block: `${wallMat}-block`, x: left + w / 2, y: GROUND_Y - h / 2 - r * h, angle: 0 });
+    blocks.push({ block: `${wallMat}-block`, x: left + w / 2, y: ctx.base - h / 2 - r * h, angle: 0 });
   }
   const n = rng.int(2, 3 + Math.round(ctx.difficulty));
   let x = left + w + 30;
   for (let i = 0; i < n; i++) {
     const t = ctx.enemy();
     const hw = ctx.enemyHalfWidth(t);
-    enemies.push({ type: t, x: x + hw, y: GROUND_Y - ctx.enemyHalfHeight(t), angle: 0 });
+    enemies.push({ type: t, x: x + hw, y: ctx.base - ctx.enemyHalfHeight(t), angle: 0 });
     x += 2 * hw + 24;
   }
   // A plank on two short columns behind them, with someone standing on it.
   const backMat = ctx.material();
-  blocks.push({ block: `${backMat}-block`, x: x + w / 2, y: GROUND_Y - h / 2, angle: 0 });
+  blocks.push({ block: `${backMat}-block`, x: x + w / 2, y: ctx.base - h / 2, angle: 0 });
   const t = ctx.enemy(true);
-  enemies.push({ type: t, x: x + w / 2, y: GROUND_Y - h - ctx.enemyHalfHeight(t), angle: 0 });
+  enemies.push({ type: t, x: x + w / 2, y: ctx.base - h - ctx.enemyHalfHeight(t), angle: 0 });
   return { blocks, enemies, width: x + w - left };
 };
 
@@ -160,7 +192,7 @@ const column: Template = (ctx, left) => {
   const n = rng.int(1, 2 + Math.round(ctx.difficulty * 3));
   const cx = left + dims.block.w / 2;
   const blocks: LevelBlock[] = [];
-  let top = GROUND_Y;
+  let top = ctx.base;
   for (let i = 0; i < n; i++) {
     blocks.push({ block: `${ctx.material()}-block`, x: cx, y: top - dims.block.h / 2, angle: 0 });
     top -= dims.block.h;
@@ -176,7 +208,7 @@ const column: Template = (ctx, left) => {
 /** Stepped pyramid of square blocks; enemy on top, sometimes on the shoulders. */
 const pyramid: Template = (ctx, left) => {
   const { rng, dims } = ctx;
-  const rows = rng.int(2, 3 + Math.round(ctx.difficulty));
+  const rows = rng.int(3, 3 + Math.round(ctx.difficulty * 2));
   const mat = ctx.material();
   const blocks: LevelBlock[] = [];
   const enemies: LevelEnemy[] = [];
@@ -189,7 +221,7 @@ const pyramid: Template = (ctx, left) => {
       blocks.push({
         block: `${mat}-block`,
         x: rowLeft + w / 2 + i * w,
-        y: GROUND_Y - h / 2 - r * h,
+        y: ctx.base - h / 2 - r * h,
         angle: 0,
       });
     }
@@ -198,7 +230,7 @@ const pyramid: Template = (ctx, left) => {
   enemies.push({
     type: t,
     x: left + (rows * w) / 2,
-    y: GROUND_Y - rows * h - ctx.enemyHalfHeight(t),
+    y: ctx.base - rows * h - ctx.enemyHalfHeight(t),
     angle: 0,
   });
   // Someone on the ground at the foot of the pyramid, right side.
@@ -207,7 +239,7 @@ const pyramid: Template = (ctx, left) => {
     enemies.push({
       type: s,
       x: left + rows * w + 20 + ctx.enemyHalfWidth(s),
-      y: GROUND_Y - ctx.enemyHalfHeight(s),
+      y: ctx.base - ctx.enemyHalfHeight(s),
       angle: 0,
     });
   }
@@ -356,23 +388,71 @@ export function generateLevel(opts: GeneratorOptions, reg: ContentRegistry): Lev
       const hint = characterHint(reg, e?.characterId ?? type);
       return hint.shape === 'circle' ? hint.radius : hint.width / 2;
     },
+    base: GROUND_Y,
   };
 
   const structureCount = rng.int(2, 2 + Math.round(difficulty * 1.5));
   const blocks: LevelBlock[] = [];
   const enemies: LevelEnemy[] = [];
-  let x = rng.int(1250, 1400);
+  let x = rng.int(1050, 1200);
+  const bw = dims.block.w;
+  const bh = dims.block.h;
+  const terrain: Terrain[] = [];
   for (let i = 0; i < structureCount; i++) {
+    // Sometimes the structure stands on a hill: a plateau with a ramp on each side.
+    const hill = rng.chance(0.3 + difficulty * 0.3) ? rng.int(2, 4) * 30 : 0;
+    const run = Math.round(hill / Math.tan(HILL_SLOPE));
+    const rampStart = x;
+    x += run;
+    const plateauLeft = x;
+    if (hill) x += 20;
+    ctx.base = GROUND_Y - hill;
+    // A shield of blocks in front of the structure, to knock through first.
+    if (rng.chance(0.35 + difficulty * 0.35)) {
+      const mat = ctx.material();
+      const rows = rng.int(1, 2);
+      for (let r = 0; r < rows; r++) {
+        blocks.push({ block: `${mat}-block`, x: x + bw / 2, y: ctx.base - bh / 2 - r * bh, angle: 0 });
+      }
+      x += bw + 40;
+    }
     const built = weighted(rng, TEMPLATES).fn(ctx, x);
     blocks.push(...built.blocks);
     enemies.push(...built.enemies);
-    const gap = rng.int(150, 300);
-    // Someone loitering on the ground between structures.
-    if (i < structureCount - 1 && rng.chance(0.35 + difficulty * 0.3)) {
-      const t = ctx.enemy();
-      enemies.push({ type: t, x: x + built.width + gap / 2, y: GROUND_Y - ctx.enemyHalfHeight(t), angle: 0 });
+    let end = x + built.width;
+    if (hill) {
+      const plateauRight = end + 20;
+      terrain.push(
+        ramp(rampStart, GROUND_Y, plateauLeft, GROUND_Y - hill),
+        {
+          x: (plateauLeft + plateauRight) / 2,
+          y: GROUND_Y - hill + (hill + 40) / 2,
+          width: plateauRight - plateauLeft,
+          height: hill + 40,
+          angle: 0,
+        },
+        ramp(plateauRight, GROUND_Y - hill, plateauRight + run, GROUND_Y),
+      );
+      end = plateauRight + run;
     }
-    x += built.width + gap;
+    ctx.base = GROUND_Y;
+    // A ramp already opens up space, so the gap after a hill is shorter.
+    const gap = hill ? rng.int(90, 170) : rng.int(170, 300);
+    const mid = end + gap / 2;
+    if (i < structureCount - 1 && rng.chance(0.35 + difficulty * 0.3)) {
+      // Someone loitering on the ground between structures.
+      const t = ctx.enemy();
+      enemies.push({ type: t, x: mid, y: GROUND_Y - ctx.enemyHalfHeight(t), angle: 0 });
+    } else if (rng.chance(0.65)) {
+      // Otherwise a little stack of blocks with a triangle on top, so the gap isn't empty.
+      const mat = ctx.material();
+      const n = rng.int(1, 2);
+      for (let r = 0; r < n; r++) {
+        blocks.push({ block: `${mat}-block`, x: mid, y: GROUND_Y - bh / 2 - r * bh, angle: 0 });
+      }
+      blocks.push({ block: `${ctx.material()}-triangle`, x: mid, y: GROUND_Y - bh / 2 - n * bh, angle: 0 });
+    }
+    x = end + gap;
   }
   const width = Math.max(2400, x + 300);
 
@@ -408,7 +488,30 @@ export function generateLevel(opts: GeneratorOptions, reg: ContentRegistry): Lev
     pigs,
     blocks,
     enemies,
+    terrain,
   });
+}
+
+/** Slope of generated hills (radians). Gentle enough that pigs roll up and blocks stay put. */
+const HILL_SLOPE = (28 * Math.PI) / 180;
+
+/**
+ * Static box whose top edge runs from (x0, y0) to (x1, y1), thick enough that its lower corners
+ * stay buried below the higher end, so the slope meets the ground and the plateau without a lip.
+ */
+function ramp(x0: number, y0: number, x1: number, y1: number): Terrain {
+  const angle = Math.atan2(y1 - y0, x1 - x0);
+  const length = Math.hypot(x1 - x0, y1 - y0);
+  const thick = Math.abs(y1 - y0) / Math.cos(angle) + 30;
+  const nx = -Math.sin(angle);
+  const ny = Math.cos(angle);
+  return {
+    x: (x0 + x1) / 2 + (nx * thick) / 2,
+    y: (y0 + y1) / 2 + (ny * thick) / 2,
+    width: length,
+    height: thick,
+    angle,
+  };
 }
 
 /** Max character radius used for reachability tolerances. */
