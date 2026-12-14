@@ -29,6 +29,21 @@ Controls: drag to aim, tap/Space for the ability, `R` to restart, `Esc` to leave
 | Robed woman | 4.5 | 0.4              | 5000  |                                         |
 | Cherub      | 3   | 0.3              | 3000  | Fragile. Flying is not implemented yet. |
 
+### The second cast
+
+Each season adds its own characters to the shared robed faithful and cherubs. The tougher ones (the ox, the pope, Peter) take more hits and score more; Judas and the altar boy go down easily.
+
+| World     | Season cast                                                               |
+| --------- | ------------------------------------------------------------------------- |
+| 1 Winter  | Angels (harp, trumpet), pope, cardinal, bishop, monk, Sebastian, the Magi |
+| 2 Spring  | Peter, John, Andrew, Thomas, Judas, priest, donkey                        |
+| 3 Summer  | Priest, friar, nun, monk, altar boy, bishop, Rita                         |
+| 4 Autumn  | Peter, Andrew, Paul, Lucy, Rita, Sebastian, cardinal                      |
+| 5 Advent  | Ox, donkey, the three Magi, angels, Lucy                                  |
+| 0 Endless | Everyone                                                                  |
+
+Until a character has art, it appears with the look and hitbox of its stand-in (robed man, robed woman or cherub). The prompts for the art are in [ART_REQUEST.md](ART_REQUEST.md).
+
 Enemies are deliberately fragile: any direct pig hit kills, and so does a fall of about 120 px or more (or a block landing on them). A gentle 60 px drop onto their feet is survivable.
 
 ## Materials
@@ -104,7 +119,7 @@ Synthesised with Web Audio, no files needed: a small sacred-dance loop (organ, l
 
 ## Results screen
 
-Victory shows rays of light, two angelic trumpets with banners, cherubs and rising sparkles. Defeat shows Golgotha with three crosses under a stormy sky with lightning. Both are drawn in code.
+Victory shows rays of light, two angelic trumpets with banners, cherubs and rising sparkles. Defeat shows Golgotha with three crosses under a stormy sky with lightning. Both are drawn in code; the painted backgrounds `results-win.png` / `results-lose.png` take their place when they exist.
 
 ## Mobile and install
 

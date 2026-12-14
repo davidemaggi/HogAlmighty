@@ -14,6 +14,7 @@ All paths are relative to `public/assets/`. A leading `/` in a JSON path is acce
 | `characters/{id}/{state}.png`  | Character images (referenced from JSON)  |
 | `blocks/blocks.json`           | Block entries (see below)                |
 | `backgrounds/world-{1..5}.png` | One background per season                |
+| `backgrounds/results-*.png`    | Results screen, win and lose (optional)  |
 | `ui/slingshot-back.png`        | Slingshot part drawn behind the pig      |
 | `ui/slingshot-front.png`       | Slingshot part drawn in front of the pig |
 | `audio/{id}.mp3\|ogg\|wav`     | Optional sound/music override (below)    |
@@ -47,20 +48,46 @@ An object keyed by character id. Each entry is validated on its own, so one bad 
 
 ### Logical sizes (game pixels)
 
-| Id            | Size (w × h) | Default hitbox   |
-| ------------- | ------------ | ---------------- |
-| `pig-male`    | 48 × 48      | circle r 22      |
-| `pig-female`  | 48 × 48      | circle r 22      |
-| `hog`         | 54 × 54      | circle r 25      |
-| `boar`        | 66 × 66      | circle r 30      |
-| `robed-man`   | 44 × 84      | capsule 36 × 80  |
-| `robed-woman` | 42 × 80      | capsule 34 × 76  |
-| `cherub`      | 44 × 44      | circle r 20      |
-| `boss-angel`  | 90 × 120     | capsule 60 × 110 |
-| `boss-joseph` | 70 × 130     | capsule 50 × 120 |
-| `boss-mary`   | 70 × 130     | capsule 50 × 120 |
-| `boss-jesus`  | 70 × 130     | capsule 50 × 120 |
-| `boss-god`    | 160 × 180    | circle r 80      |
+| Id                | Size (w × h) | Default hitbox   |
+| ----------------- | ------------ | ---------------- |
+| `pig-male`        | 48 × 48      | circle r 22      |
+| `pig-female`      | 48 × 48      | circle r 22      |
+| `hog`             | 54 × 54      | circle r 25      |
+| `boar`            | 66 × 66      | circle r 30      |
+| `robed-man`       | 44 × 84      | capsule 36 × 80  |
+| `robed-woman`     | 42 × 80      | capsule 34 × 76  |
+| `cherub`          | 44 × 44      | circle r 20      |
+| `boss-angel`      | 90 × 120     | capsule 60 × 110 |
+| `boss-joseph`     | 70 × 130     | capsule 50 × 120 |
+| `boss-mary`       | 70 × 130     | capsule 50 × 120 |
+| `boss-jesus`      | 70 × 130     | capsule 50 × 120 |
+| `boss-god`        | 160 × 180    | circle r 80      |
+| `ox`              | 84 × 72      | capsule 70 × 66  |
+| `donkey`          | 70 × 72      | capsule 56 × 66  |
+| `magi-melchior`   | 48 × 92      | capsule 38 × 86  |
+| `magi-caspar`     | 48 × 92      | capsule 38 × 86  |
+| `magi-balthazar`  | 48 × 92      | capsule 38 × 86  |
+| `saint-peter`     | 50 × 88      | capsule 42 × 84  |
+| `saint-paul`      | 44 × 86      | capsule 36 × 82  |
+| `saint-john`      | 42 × 82      | capsule 34 × 78  |
+| `saint-andrew`    | 44 × 84      | capsule 36 × 80  |
+| `saint-thomas`    | 44 × 84      | capsule 36 × 80  |
+| `judas`           | 40 × 80      | capsule 32 × 76  |
+| `angel-harp`      | 56 × 80      | capsule 36 × 74  |
+| `angel-trumpet`   | 56 × 80      | capsule 36 × 74  |
+| `pope`            | 52 × 100     | capsule 42 × 94  |
+| `cardinal`        | 48 × 90      | capsule 40 × 86  |
+| `bishop`          | 46 × 96      | capsule 38 × 90  |
+| `priest`          | 44 × 84      | capsule 36 × 80  |
+| `friar`           | 46 × 82      | capsule 38 × 78  |
+| `monk`            | 46 × 82      | capsule 38 × 78  |
+| `nun`             | 42 × 80      | capsule 34 × 76  |
+| `altar-boy`       | 36 × 64      | capsule 30 × 60  |
+| `saint-lucy`      | 42 × 82      | capsule 34 × 78  |
+| `saint-rita`      | 42 × 82      | capsule 34 × 78  |
+| `saint-sebastian` | 44 × 86      | capsule 36 × 82  |
+
+The second cast (from `ox` down) appears in generated levels by season. Until an id has art in `characters.json`, the enemy is drawn **and sized** as its stand-in (`robed-man`, `robed-woman` or `cherub`, set by `standIn` in `src/core/data/enemies.ts`), so missing art never breaks a level. All of them stand on their feet: use `anchor { "x": 0.5, "y": 1 }`. Prompts are in [ART_REQUEST.md](ART_REQUEST.md).
 
 Optional boss ids the campaign already refers to (no art required yet): `boss-magi`, `boss-holy-spirit`, `boss-all-saints`, `boss-jesus-child`.
 
@@ -121,6 +148,13 @@ Either a bare array or `{ "blocks": [...] }`. Entries override the built-in cata
 | `world-4.png` | Autumn |
 | `world-5.png` | Advent |
 
+| File               | Screen                                                  |
+| ------------------ | ------------------------------------------------------- |
+| `results-win.png`  | Level won: heaven, angelic trumpets (16:9, 1920 × 1080) |
+| `results-lose.png` | Level lost: Golgotha with three empty crosses (16:9)    |
+
+The results screens draw a translucent panel and three buttons in the centre, so keep the middle of those images calm. Over a painted results background the game only adds sparkles (win) or lightning flashes (lose); without it, the whole scene is drawn procedurally.
+
 Generated Endless levels (world 0) use a procedural backdrop. A missing background falls back to the procedural one for that season.
 
 ## Audio (optional)
@@ -144,4 +178,4 @@ Every sound is synthesised in code (`src/game/audio.ts`), so no audio file is re
 
 ## Texture keys (for code)
 
-`char:{id}:{state}`, `block:{id}:{state}`, `bg:world-{n}`, `ui:slingshot-back`, `ui:slingshot-front`. Placeholders use the same key prefixed with `ph:`.
+`char:{id}:{state}`, `block:{id}:{state}`, `bg:world-{n}`, `bg:results-win`, `bg:results-lose`, `ui:slingshot-back`, `ui:slingshot-front`. Placeholders use the same key prefixed with `ph:`.
