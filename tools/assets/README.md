@@ -23,3 +23,20 @@ Character dimensions are texture pixels. Anchors are normalized, centered for pr
 Keep the original CC0 archive at `assets/vendor/kenney-physics/kenney_physics-assets.zip`. The build reads PNG entries with the system `unzip` executable. It preserves compatible originals byte for byte and uses Sharp for rotations and resizing. The source indices in `blocks.mjs` reflect the different numbering for each material.
 
 Use `node tools/assets/generate.mjs --only blocks --force` for all 96 textures, or select a specific ID or state such as `--only wood-plank-long/damaged`. The regular build includes blocks. The preview check also writes `assets/style/blocks.png` with intact, damaged and broken rows for each material.
+
+## Additional casts and results
+
+The cast-2 and cast-3 requests use the original style-reference. The character-to-sheet lookup lives in `assets/prompts/sheets.json`. Build both sheets before generating their individual sprites. Ox and donkey have horizontal 384 × 256 canvases. Other new characters use 256 × 384. All 24 use bottom-centred anchors. Results backgrounds use the same opaque 1920 × 1080 export as the worlds.
+
+```sh
+node tools/assets/generate.mjs --only cast-2 --prompt
+node tools/assets/generate.mjs --only ox/idle --prompt
+node tools/assets/generate.mjs --only results-win --force
+node tools/assets/check.mjs --preview
+```
+
+The check produces a separate contact sheet for each additional cast in `assets/style/cast-N-preview.png`. Each group of three shows idle, damaged and defeated.
+
+## Music
+
+Run `node tools/assets/music.mjs` to rebuild a missing gameplay loop. Add `--menu` to include the alternate original menu composition. Existing files are preserved unless `--force` is set. This optional step uses FFmpeg with libmp3lame. Each score is rendered directly from scale degrees with synthetic paired strings, organ and drum. Notes and reflections wrap across the loop boundary. The MP3s are stereo at 44.1 kHz and 160 kbps.

@@ -15,6 +15,7 @@ const {
 });
 const readJSON = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const { template, ...characters } = readJSON('assets/prompts/characters.json');
+const sheets = readJSON('assets/prompts/sheets.json');
 const prompts = { ...characters, ...readJSON('assets/prompts/scenery.json') };
 const jobs = Object.keys(prompts).filter((key) => !only || key === only || key.startsWith(only + '/'));
 const selectedBlocks = prompt
@@ -26,6 +27,25 @@ const manifest = base + '/characters.json';
 const catalog = existsSync(manifest) ? readJSON(manifest) : {};
 const failures = [];
 let written = 0;
+let catalogChanged = false;
+
+// Keep the same order for incremental exports and clean builds.
+function saveCatalog() {
+  const ordered = {};
+  for (const key of Object.keys(characters)) {
+    const [id, state] = key.split('/');
+    const item = catalog[id];
+    if (!item?.states[state]) continue;
+    ordered[id] ??= { ...item, states: {} };
+    ordered[id].states[state] = item.states[state];
+  }
+  // Keep any additional entries supplied outside this prompt set.
+  for (const [id, item] of Object.entries(catalog)) {
+    if (ordered[id]) Object.assign(ordered[id].states, item.states);
+    else ordered[id] = item;
+  }
+  writeFileSync(manifest, JSON.stringify(ordered, null, 2) + '\n');
+}
 
 async function slingshot(raw, files) {
   const {
@@ -51,22 +71,22 @@ async function slingshot(raw, files) {
 
 for (const key of jobs) {
   try {
-    const sheet = key === 'style-reference';
-    const world = key.startsWith('world-');
+    const sheet = key === 'style-reference' || key.startsWith('cast-');
+    const world = key.startsWith('world-') || key.startsWith('results-');
     const sling = key === 'slingshot';
     const raw = 'assets/raw/' + key + '.png';
     const files = sling
       ? ['back', 'front'].map((layer) => 'public/assets/ui/slingshot-' + layer + '.png')
       : [
           sheet
-            ? 'assets/style/style-reference.png'
+            ? `assets/style/${key}.png`
             : (world ? 'public/assets/backgrounds' : base) + '/' + key + '.png',
         ];
     const out = files[0];
     const [id, state] = key.split('/');
     const request = {
       raw,
-      reference: sheet ? null : 'assets/style/style-reference.png',
+      reference: key === 'style-reference' ? null : `assets/style/${sheets[id] ?? 'style-reference'}.png`,
       transparent_background: !sheet && !world,
       prompt: state ? template.replace('{subject}', prompts[key]) : prompts[key],
     };
@@ -90,7 +110,7 @@ for (const key of jobs) {
       writeFileSync(out, png);
       if (!catalog[id] || state === 'idle') catalog[id] = { ...entry, states: catalog[id]?.states ?? {} };
       catalog[id].states[state] = out.slice('public'.length);
-      writeFileSync(manifest, JSON.stringify(catalog, null, 2) + '\n');
+      catalogChanged = true;
     }
     written++;
   } catch (error) {
@@ -98,6 +118,7 @@ for (const key of jobs) {
     console.error(key, error.message);
   }
 }
+if (catalogChanged) saveCatalog();
 if (selectedBlocks.length) written += await buildBlocks(selectedBlocks, force, failures);
 if (!prompt)
   console.log({

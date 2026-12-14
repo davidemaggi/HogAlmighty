@@ -15,6 +15,30 @@ const sizes = {
   'boss-mary': [70, 130],
   'boss-jesus': [70, 130],
   'boss-god': [160, 180],
+  ox: [84, 72],
+  donkey: [70, 72],
+  'angel-harp': [56, 80],
+  judas: [40, 80],
+  'magi-melchior': [48, 92],
+  'magi-caspar': [48, 92],
+  'magi-balthazar': [48, 92],
+  'saint-peter': [50, 88],
+  'saint-paul': [44, 86],
+  'saint-john': [42, 82],
+  'saint-andrew': [44, 84],
+  'saint-thomas': [44, 84],
+  pope: [52, 100],
+  cardinal: [48, 90],
+  bishop: [46, 96],
+  priest: [44, 84],
+  friar: [46, 82],
+  monk: [46, 82],
+  nun: [42, 80],
+  'altar-boy': [36, 64],
+  'angel-trumpet': [56, 80],
+  'saint-lucy': [42, 82],
+  'saint-rita': [42, 82],
+  'saint-sebastian': [44, 86],
 };
 
 // Ignore faint alpha noise while preserving antialiasing and detached halos.
@@ -78,8 +102,9 @@ async function measure(png) {
 export async function sprite(file, id) {
   const [gameW, gameH] = sizes[id];
   const pig = gameW === gameH && id !== 'cherub';
-  const width = id.startsWith('boss-') ? 512 : 256,
-    height = pig ? 256 : width * 1.5;
+  const landscape = id === 'ox' || id === 'donkey';
+  const width = landscape ? 384 : id.startsWith('boss-') ? 512 : 256,
+    height = landscape || pig ? 256 : width * 1.5;
   const cropped = await trim(file);
   const m = await measure(cropped);
   const scale = pig

@@ -7,6 +7,14 @@ process.chdir(fileURLToPath(new URL('../../', import.meta.url)));
 const base = 'public/assets';
 const catalog = JSON.parse(readFileSync(base + '/characters/characters.json'));
 const prompts = JSON.parse(readFileSync('assets/prompts/characters.json'));
+const sheets = JSON.parse(readFileSync('assets/prompts/sheets.json'));
+const casts = new Map(Object.values(sheets).map((name) => [name, []]));
+for (const name of casts.keys()) {
+  assert(
+    readFileSync('assets/style/' + name + '.png').equals(readFileSync('assets/raw/' + name + '.png')),
+    name,
+  );
+}
 const keys = Object.keys(prompts).filter((k) => k.includes('/'));
 const layers = [],
   missing = [];
@@ -19,6 +27,13 @@ for (const [i, key] of keys.entries()) {
     continue;
   }
   assert.equal('public' + item.states[state], file);
+  if (sheets[id]) {
+    const landscape = id === 'ox' || id === 'donkey';
+    assert.deepEqual([item.width, item.height], landscape ? [384, 256] : [256, 384], key);
+    assert.deepEqual(item.anchor, { x: 0.5, y: 1 }, key);
+    assert.equal(item.physics.shape, 'capsule', key);
+    assert(item.physics.width > 0 && item.physics.height > 0, key);
+  }
   const { width, height, hasAlpha } = await sharp(file).metadata();
   assert.deepEqual([width, height, hasAlpha], [item.width, item.height, true]);
   const alpha = await sharp(file).extractChannel('alpha').raw().toBuffer();
@@ -32,7 +47,28 @@ for (const [i, key] of keys.entries()) {
     .resize(112, 132, { fit: 'contain', background: '#00000000' })
     .png()
     .toBuffer();
-  layers.push({ input, left: (i % 6) * 118, top: Math.floor(i / 6) * 138 });
+  const target = casts.get(sheets[id]) ?? layers;
+  const index = sheets[id]
+    ? Object.keys(sheets)
+        .filter((k) => sheets[k] === sheets[id])
+        .indexOf(id) *
+        3 +
+      ['idle', 'damaged', 'defeated'].indexOf(state)
+    : i;
+  target.push({ input, left: (index % 6) * 118, top: Math.floor(index / 6) * 138 });
+}
+for (const [name, items] of casts) {
+  if (process.argv.includes('--preview') && items.length) {
+    await sharp({ create: { width: 708, height: 828, channels: 3, background: '#bfced9' } })
+      .composite(items)
+      .png()
+      .toFile('assets/style/' + name + '-preview.png');
+  }
+  assert.equal(items.length, 36, name);
+}
+for (const name of ['results-win', 'results-lose']) {
+  const { width, height, hasAlpha } = await sharp(base + '/backgrounds/' + name + '.png').metadata();
+  assert.deepEqual([width, height, hasAlpha], [1920, 1080, false], name);
 }
 for (let i = 0; i < 5; i++) {
   const bg = sharp(base + '/backgrounds/world-' + (i + 1) + '.png');
@@ -75,7 +111,7 @@ if (process.argv.includes('--preview')) {
     .png()
     .toFile('assets/style/preview.png');
 }
-console.log(keys.length - missing.length, 'sprites, 5 backgrounds and split slingshot checked');
+console.log(keys.length - missing.length, 'sprites, 7 backgrounds and split slingshot checked');
 assert.deepEqual(missing, []);
 
 const blocks = JSON.parse(readFileSync(base + '/blocks/blocks.json'));

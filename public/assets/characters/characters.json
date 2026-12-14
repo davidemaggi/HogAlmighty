@@ -63,8 +63,8 @@
     },
     "states": {
       "idle": "/assets/characters/boar/idle.png",
-      "defeated": "/assets/characters/boar/defeated.png",
-      "damaged": "/assets/characters/boar/damaged.png"
+      "damaged": "/assets/characters/boar/damaged.png",
+      "defeated": "/assets/characters/boar/defeated.png"
     }
   },
   "robed-man": {
@@ -209,6 +209,438 @@
       "defeated": "/assets/characters/boss-god/defeated.png",
       "phase2-idle": "/assets/characters/boss-god/phase2-idle.png",
       "phase3-idle": "/assets/characters/boss-god/phase3-idle.png"
+    }
+  },
+  "ox": {
+    "width": 384,
+    "height": 256,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 51,
+      "height": 71
+    },
+    "states": {
+      "idle": "/assets/characters/ox/idle.png",
+      "damaged": "/assets/characters/ox/damaged.png",
+      "defeated": "/assets/characters/ox/defeated.png"
+    }
+  },
+  "donkey": {
+    "width": 384,
+    "height": 256,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 32,
+      "height": 71
+    },
+    "states": {
+      "idle": "/assets/characters/donkey/idle.png",
+      "damaged": "/assets/characters/donkey/damaged.png",
+      "defeated": "/assets/characters/donkey/defeated.png"
+    }
+  },
+  "angel-harp": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 37,
+      "height": 63
+    },
+    "states": {
+      "idle": "/assets/characters/angel-harp/idle.png",
+      "damaged": "/assets/characters/angel-harp/damaged.png",
+      "defeated": "/assets/characters/angel-harp/defeated.png"
+    }
+  },
+  "judas": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 38,
+      "height": 71
+    },
+    "states": {
+      "idle": "/assets/characters/judas/idle.png",
+      "damaged": "/assets/characters/judas/damaged.png",
+      "defeated": "/assets/characters/judas/defeated.png"
+    }
+  },
+  "magi-melchior": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 39,
+      "height": 72
+    },
+    "states": {
+      "idle": "/assets/characters/magi-melchior/idle.png",
+      "damaged": "/assets/characters/magi-melchior/damaged.png",
+      "defeated": "/assets/characters/magi-melchior/defeated.png"
+    }
+  },
+  "magi-caspar": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 39,
+      "height": 76
+    },
+    "states": {
+      "idle": "/assets/characters/magi-caspar/idle.png",
+      "damaged": "/assets/characters/magi-caspar/damaged.png",
+      "defeated": "/assets/characters/magi-caspar/defeated.png"
+    }
+  },
+  "magi-balthazar": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 40,
+      "height": 85
+    },
+    "states": {
+      "idle": "/assets/characters/magi-balthazar/idle.png",
+      "damaged": "/assets/characters/magi-balthazar/damaged.png",
+      "defeated": "/assets/characters/magi-balthazar/defeated.png"
+    }
+  },
+  "saint-peter": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 40,
+      "height": 65
+    },
+    "states": {
+      "idle": "/assets/characters/saint-peter/idle.png",
+      "damaged": "/assets/characters/saint-peter/damaged.png",
+      "defeated": "/assets/characters/saint-peter/defeated.png"
+    }
+  },
+  "saint-paul": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 43,
+      "height": 71
+    },
+    "states": {
+      "idle": "/assets/characters/saint-paul/idle.png",
+      "damaged": "/assets/characters/saint-paul/damaged.png",
+      "defeated": "/assets/characters/saint-paul/defeated.png"
+    }
+  },
+  "saint-john": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 38,
+      "height": 75
+    },
+    "states": {
+      "idle": "/assets/characters/saint-john/idle.png",
+      "damaged": "/assets/characters/saint-john/damaged.png",
+      "defeated": "/assets/characters/saint-john/defeated.png"
+    }
+  },
+  "saint-andrew": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 36,
+      "height": 58
+    },
+    "states": {
+      "idle": "/assets/characters/saint-andrew/idle.png",
+      "damaged": "/assets/characters/saint-andrew/damaged.png",
+      "defeated": "/assets/characters/saint-andrew/defeated.png"
+    }
+  },
+  "saint-thomas": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 39,
+      "height": 74
+    },
+    "states": {
+      "idle": "/assets/characters/saint-thomas/idle.png",
+      "damaged": "/assets/characters/saint-thomas/damaged.png",
+      "defeated": "/assets/characters/saint-thomas/defeated.png"
+    }
+  },
+  "pope": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 47,
+      "height": 83
+    },
+    "states": {
+      "idle": "/assets/characters/pope/idle.png",
+      "damaged": "/assets/characters/pope/damaged.png",
+      "defeated": "/assets/characters/pope/defeated.png"
+    }
+  },
+  "cardinal": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 43,
+      "height": 70
+    },
+    "states": {
+      "idle": "/assets/characters/cardinal/idle.png",
+      "damaged": "/assets/characters/cardinal/damaged.png",
+      "defeated": "/assets/characters/cardinal/defeated.png"
+    }
+  },
+  "bishop": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 43,
+      "height": 95
+    },
+    "states": {
+      "idle": "/assets/characters/bishop/idle.png",
+      "damaged": "/assets/characters/bishop/damaged.png",
+      "defeated": "/assets/characters/bishop/defeated.png"
+    }
+  },
+  "priest": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 36,
+      "height": 83
+    },
+    "states": {
+      "idle": "/assets/characters/priest/idle.png",
+      "damaged": "/assets/characters/priest/damaged.png",
+      "defeated": "/assets/characters/priest/defeated.png"
+    }
+  },
+  "friar": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 39,
+      "height": 61
+    },
+    "states": {
+      "idle": "/assets/characters/friar/idle.png",
+      "damaged": "/assets/characters/friar/damaged.png",
+      "defeated": "/assets/characters/friar/defeated.png"
+    }
+  },
+  "monk": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 43,
+      "height": 78
+    },
+    "states": {
+      "idle": "/assets/characters/monk/idle.png",
+      "damaged": "/assets/characters/monk/damaged.png",
+      "defeated": "/assets/characters/monk/defeated.png"
+    }
+  },
+  "nun": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 39,
+      "height": 61
+    },
+    "states": {
+      "idle": "/assets/characters/nun/idle.png",
+      "damaged": "/assets/characters/nun/damaged.png",
+      "defeated": "/assets/characters/nun/defeated.png"
+    }
+  },
+  "altar-boy": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 27,
+      "height": 42
+    },
+    "states": {
+      "idle": "/assets/characters/altar-boy/idle.png",
+      "damaged": "/assets/characters/altar-boy/damaged.png",
+      "defeated": "/assets/characters/altar-boy/defeated.png"
+    }
+  },
+  "angel-trumpet": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 35,
+      "height": 56
+    },
+    "states": {
+      "idle": "/assets/characters/angel-trumpet/idle.png",
+      "damaged": "/assets/characters/angel-trumpet/damaged.png",
+      "defeated": "/assets/characters/angel-trumpet/defeated.png"
+    }
+  },
+  "saint-lucy": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 33,
+      "height": 81
+    },
+    "states": {
+      "idle": "/assets/characters/saint-lucy/idle.png",
+      "damaged": "/assets/characters/saint-lucy/damaged.png",
+      "defeated": "/assets/characters/saint-lucy/defeated.png"
+    }
+  },
+  "saint-rita": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 40,
+      "height": 77
+    },
+    "states": {
+      "idle": "/assets/characters/saint-rita/idle.png",
+      "damaged": "/assets/characters/saint-rita/damaged.png",
+      "defeated": "/assets/characters/saint-rita/defeated.png"
+    }
+  },
+  "saint-sebastian": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 33,
+      "height": 84
+    },
+    "states": {
+      "idle": "/assets/characters/saint-sebastian/idle.png",
+      "damaged": "/assets/characters/saint-sebastian/damaged.png",
+      "defeated": "/assets/characters/saint-sebastian/defeated.png"
     }
   }
 }
