@@ -8,10 +8,207 @@
     },
     "physics": {
       "shape": "circle",
-      "radius": 105
+      "radius": 20
     },
     "states": {
-      "idle": "/assets/characters/pig-male/idle.png"
+      "idle": "/assets/characters/pig-male/idle.png",
+      "damaged": "/assets/characters/pig-male/damaged.png",
+      "defeated": "/assets/characters/pig-male/defeated.png"
+    }
+  },
+  "pig-female": {
+    "width": 256,
+    "height": 256,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "physics": {
+      "shape": "circle",
+      "radius": 20
+    },
+    "states": {
+      "idle": "/assets/characters/pig-female/idle.png",
+      "damaged": "/assets/characters/pig-female/damaged.png",
+      "defeated": "/assets/characters/pig-female/defeated.png"
+    }
+  },
+  "hog": {
+    "width": 256,
+    "height": 256,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "physics": {
+      "shape": "circle",
+      "radius": 21
+    },
+    "states": {
+      "idle": "/assets/characters/hog/idle.png",
+      "damaged": "/assets/characters/hog/damaged.png",
+      "defeated": "/assets/characters/hog/defeated.png"
+    }
+  },
+  "boar": {
+    "width": 256,
+    "height": 256,
+    "anchor": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "physics": {
+      "shape": "circle",
+      "radius": 28
+    },
+    "states": {
+      "idle": "/assets/characters/boar/idle.png",
+      "defeated": "/assets/characters/boar/defeated.png",
+      "damaged": "/assets/characters/boar/damaged.png"
+    }
+  },
+  "robed-man": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 36,
+      "height": 83
+    },
+    "states": {
+      "idle": "/assets/characters/robed-man/idle.png",
+      "damaged": "/assets/characters/robed-man/damaged.png",
+      "defeated": "/assets/characters/robed-man/defeated.png"
+    }
+  },
+  "robed-woman": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 36,
+      "height": 79
+    },
+    "states": {
+      "idle": "/assets/characters/robed-woman/idle.png",
+      "damaged": "/assets/characters/robed-woman/damaged.png",
+      "defeated": "/assets/characters/robed-woman/defeated.png"
+    }
+  },
+  "cherub": {
+    "width": 256,
+    "height": 384,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "circle",
+      "radius": 23
+    },
+    "states": {
+      "idle": "/assets/characters/cherub/idle.png",
+      "damaged": "/assets/characters/cherub/damaged.png",
+      "defeated": "/assets/characters/cherub/defeated.png"
+    }
+  },
+  "boss-angel": {
+    "width": 512,
+    "height": 768,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 57,
+      "height": 89
+    },
+    "states": {
+      "idle": "/assets/characters/boss-angel/idle.png",
+      "damaged": "/assets/characters/boss-angel/damaged.png",
+      "defeated": "/assets/characters/boss-angel/defeated.png"
+    }
+  },
+  "boss-joseph": {
+    "width": 512,
+    "height": 768,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 52,
+      "height": 115
+    },
+    "states": {
+      "idle": "/assets/characters/boss-joseph/idle.png",
+      "damaged": "/assets/characters/boss-joseph/damaged.png",
+      "defeated": "/assets/characters/boss-joseph/defeated.png"
+    }
+  },
+  "boss-mary": {
+    "width": 512,
+    "height": 768,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 51,
+      "height": 129
+    },
+    "states": {
+      "idle": "/assets/characters/boss-mary/idle.png",
+      "damaged": "/assets/characters/boss-mary/damaged.png",
+      "defeated": "/assets/characters/boss-mary/defeated.png"
+    }
+  },
+  "boss-jesus": {
+    "width": 512,
+    "height": 768,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "capsule",
+      "width": 47,
+      "height": 103
+    },
+    "states": {
+      "idle": "/assets/characters/boss-jesus/idle.png",
+      "damaged": "/assets/characters/boss-jesus/damaged.png",
+      "defeated": "/assets/characters/boss-jesus/defeated.png"
+    }
+  },
+  "boss-god": {
+    "width": 512,
+    "height": 768,
+    "anchor": {
+      "x": 0.5,
+      "y": 1
+    },
+    "physics": {
+      "shape": "circle",
+      "radius": 74
+    },
+    "states": {
+      "idle": "/assets/characters/boss-god/idle.png",
+      "damaged": "/assets/characters/boss-god/damaged.png",
+      "defeated": "/assets/characters/boss-god/defeated.png",
+      "phase2-idle": "/assets/characters/boss-god/phase2-idle.png",
+      "phase3-idle": "/assets/characters/boss-god/phase3-idle.png"
     }
   }
 }

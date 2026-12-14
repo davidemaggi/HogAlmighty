@@ -1,1 +1,10 @@
-{"private":true,"type":"module","scripts":{"generate":"node generate.mjs"},"dependencies":{"sharp":"0.35.6"}}
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.6"
+  }
+}
