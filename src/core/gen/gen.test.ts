@@ -2,7 +2,14 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { createContentRegistry } from '../data/registry';
 import { LevelSchema, type Level } from '../data/schemas';
 import { setLogLevel } from '../util/logger';
-import { generateLevel, generateValidLevel, checkReachability, checkStability, validateLevel } from './index';
+import {
+  castFor,
+  generateLevel,
+  generateValidLevel,
+  checkReachability,
+  checkStability,
+  validateLevel,
+} from './index';
 
 beforeAll(() => setLogLevel('silent'));
 const reg = createContentRegistry();
@@ -128,5 +135,29 @@ describe('validator', () => {
       if ((await validateLevel(generateLevel({ seed, difficulty: (seed % 5) / 4 }, reg), reg)).ok) ok++;
     }
     expect(ok / n).toBeGreaterThanOrEqual(0.8);
+  });
+});
+
+describe('season casts', () => {
+  it('only reference enemies the catalog knows', () => {
+    for (const world of [0, 1, 2, 3, 4, 5])
+      for (const { id } of castFor(world, 0.5))
+        expect(reg.enemies.has(id), `${id} (world ${world})`).toBe(true);
+  });
+
+  it('put each season cast in its levels', () => {
+    const seen = new Set<string>();
+    for (let s = 1; s <= 10; s++)
+      for (const e of generateLevel({ seed: s, difficulty: 0.6, world: 5 }, reg).enemies) seen.add(e.type);
+    expect([...seen].some((id) => ['ox', 'donkey', 'magi-melchior', 'magi-caspar'].includes(id))).toBe(true);
+  });
+
+  it('draws characters without art as their stand-in', () => {
+    const withArt = createContentRegistry({ availableArt: ['robed-man', 'robed-woman', 'cherub', 'pope'] });
+    expect(withArt.enemies.get('pope')?.characterId).toBe('pope');
+    expect(withArt.enemies.get('cardinal')?.characterId).toBe('robed-man');
+    expect(withArt.enemies.get('nun')?.characterId).toBe('robed-woman');
+    // Without the art list (headless), every enemy keeps its own character.
+    expect(reg.enemies.get('cardinal')?.characterId).toBe('cardinal');
   });
 });
