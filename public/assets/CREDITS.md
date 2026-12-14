@@ -20,3 +20,7 @@ All wood, stone, glass and metal block states use [Physics Assets](https://kenne
 ## Audio
 
 The original gameplay score (`music-game.mp3`) and alternate menu score in [tools/assets/music.mjs](../../tools/assets/music.mjs) are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+`break` and `enemy` use Kenney's Impact Sounds (CC0 1.0). The metadata for `hit.wav` credits qubodup for “Pig Grunt”, a remix of [a recording by josepharaoh99](https://freesound.org/people/josepharaoh99/sounds/352698/).
+
+The current menu loop uses `sottofondo.mp3`. The choir, grunt and defeat cues use `alleluia.wav`, `porco.wav` and `golgota.wav` respectively. The licenses of these recordings and `hit.wav` have not been verified.
