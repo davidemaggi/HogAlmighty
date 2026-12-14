@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { blockJobs, buildBlocks } from './blocks.mjs';
 import sharp from 'sharp';
 import { sprite, trim } from './sprites.mjs';
 
@@ -16,7 +17,10 @@ const readJSON = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const { template, ...characters } = readJSON('assets/prompts/characters.json');
 const prompts = { ...characters, ...readJSON('assets/prompts/scenery.json') };
 const jobs = Object.keys(prompts).filter((key) => !only || key === only || key.startsWith(only + '/'));
-if (!jobs.length) throw Error('Unknown asset: ' + only);
+const selectedBlocks = prompt
+  ? []
+  : blockJobs.filter((key) => !only || only === 'blocks' || only === key || key.startsWith(only + '/'));
+if (!jobs.length && !selectedBlocks.length) throw Error('Unknown asset: ' + only);
 const base = 'public/assets/characters';
 const manifest = base + '/characters.json';
 const catalog = existsSync(manifest) ? readJSON(manifest) : {};
@@ -94,5 +98,11 @@ for (const key of jobs) {
     console.error(key, error.message);
   }
 }
-if (!prompt) console.log({ written, skipped: jobs.length - written - failures.length, failures });
+if (selectedBlocks.length) written += await buildBlocks(selectedBlocks, force, failures);
+if (!prompt)
+  console.log({
+    written,
+    skipped: jobs.length + selectedBlocks.length - written - failures.length,
+    failures,
+  });
 if (failures.length) process.exitCode = 1;

@@ -17,3 +17,9 @@ Run `node tools/assets/generate.mjs --only boss-god/phase3-idle --prompt` for th
 ## Measurements
 
 Character dimensions are texture pixels. Anchors are normalized, centered for projectiles and bottom-centered for the other characters. Physics uses the idle alpha mask at the game's display scale. Circle radius comes from equivalent area. Capsules use occupied height and mean occupied width. Display sizes in sprites.mjs mirror the game defaults. The front slingshot layer is the right fork. Both layers share the same 320 × 480 canvas.
+
+## Kenney blocks
+
+Keep the original CC0 archive at `assets/vendor/kenney-physics/kenney_physics-assets.zip`. The build reads PNG entries with the system `unzip` executable. It preserves compatible originals byte for byte and uses Sharp for rotations and resizing. The source indices in `blocks.mjs` reflect the different numbering for each material.
+
+Use `node tools/assets/generate.mjs --only blocks --force` for all 96 textures, or select a specific ID or state such as `--only wood-plank-long/damaged`. The regular build includes blocks. The preview check also writes `assets/style/blocks.png` with intact, damaged and broken rows for each material.

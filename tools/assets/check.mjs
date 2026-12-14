@@ -77,3 +77,30 @@ if (process.argv.includes('--preview')) {
 }
 console.log(keys.length - missing.length, 'sprites, 5 backgrounds and split slingshot checked');
 assert.deepEqual(missing, []);
+
+const blocks = JSON.parse(readFileSync(base + '/blocks/blocks.json'));
+assert.equal(new Set(blocks.map((b) => b.id)).size, 32);
+const tiles = [];
+for (const [i, b] of blocks.entries()) {
+  const { id, widthPx, heightPx, states } = b;
+  assert.deepEqual(Object.keys(states).sort(), ['broken', 'damaged', 'intact'], id);
+  const versions = new Set();
+  for (const [j, key] of ['intact', 'damaged', 'broken'].entries()) {
+    const file = 'public' + states[key];
+    const { width, height, format } = await sharp(file).metadata();
+    assert.deepEqual([width, height, format], [widthPx, heightPx, 'png'], file);
+    versions.add((await sharp(file).raw().toBuffer()).toString('base64'));
+    const group = Math.floor(i / 8);
+    const left = (group % 2) * 810 + [8, 236, 354, 386, 418, 496, 644, 722][i % 8];
+    const top = (Math.floor(group / 2) * 3 + j) * 230 + Math.floor((230 - height) / 2);
+    tiles.push({ input: file, left, top });
+  }
+  assert.equal(versions.size, 3, id);
+}
+if (process.argv.includes('--preview')) {
+  await sharp({ create: { width: 1620, height: 1380, channels: 3, background: '#344456' } })
+    .composite(tiles)
+    .png()
+    .toFile('assets/style/blocks.png');
+}
+console.log(blocks.length, 'blocks and', tiles.length, 'textures checked');

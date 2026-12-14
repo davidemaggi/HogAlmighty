@@ -1,0 +1,386 @@
+[
+  {
+    "id": "wood-plank-long",
+    "material": "wood",
+    "widthPx": 220,
+    "heightPx": 24,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/wood-plank-long-intact.png",
+      "damaged": "/assets/blocks/wood-plank-long-damaged.png",
+      "broken": "/assets/blocks/wood-plank-long-broken.png"
+    }
+  },
+  {
+    "id": "wood-plank-short",
+    "material": "wood",
+    "widthPx": 110,
+    "heightPx": 24,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/wood-plank-short-intact.png",
+      "damaged": "/assets/blocks/wood-plank-short-damaged.png",
+      "broken": "/assets/blocks/wood-plank-short-broken.png"
+    }
+  },
+  {
+    "id": "wood-pillar",
+    "material": "wood",
+    "widthPx": 24,
+    "heightPx": 110,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/wood-pillar-intact.png",
+      "damaged": "/assets/blocks/wood-pillar-damaged.png",
+      "broken": "/assets/blocks/wood-pillar-broken.png"
+    }
+  },
+  {
+    "id": "wood-pillar-tall",
+    "material": "wood",
+    "widthPx": 24,
+    "heightPx": 220,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/wood-pillar-tall-intact.png",
+      "damaged": "/assets/blocks/wood-pillar-tall-damaged.png",
+      "broken": "/assets/blocks/wood-pillar-tall-broken.png"
+    }
+  },
+  {
+    "id": "wood-block",
+    "material": "wood",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/wood-block-intact.png",
+      "damaged": "/assets/blocks/wood-block-damaged.png",
+      "broken": "/assets/blocks/wood-block-broken.png"
+    }
+  },
+  {
+    "id": "wood-wide",
+    "material": "wood",
+    "widthPx": 140,
+    "heightPx": 70,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/wood-wide-intact.png",
+      "damaged": "/assets/blocks/wood-wide-damaged.png",
+      "broken": "/assets/blocks/wood-wide-broken.png"
+    }
+  },
+  {
+    "id": "wood-triangle",
+    "material": "wood",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "triangle",
+    "states": {
+      "intact": "/assets/blocks/wood-triangle-intact.png",
+      "damaged": "/assets/blocks/wood-triangle-damaged.png",
+      "broken": "/assets/blocks/wood-triangle-broken.png"
+    }
+  },
+  {
+    "id": "wood-ball",
+    "material": "wood",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "circle",
+    "states": {
+      "intact": "/assets/blocks/wood-ball-intact.png",
+      "damaged": "/assets/blocks/wood-ball-damaged.png",
+      "broken": "/assets/blocks/wood-ball-broken.png"
+    }
+  },
+  {
+    "id": "stone-plank-long",
+    "material": "stone",
+    "widthPx": 220,
+    "heightPx": 24,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/stone-plank-long-intact.png",
+      "damaged": "/assets/blocks/stone-plank-long-damaged.png",
+      "broken": "/assets/blocks/stone-plank-long-broken.png"
+    }
+  },
+  {
+    "id": "stone-plank-short",
+    "material": "stone",
+    "widthPx": 110,
+    "heightPx": 24,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/stone-plank-short-intact.png",
+      "damaged": "/assets/blocks/stone-plank-short-damaged.png",
+      "broken": "/assets/blocks/stone-plank-short-broken.png"
+    }
+  },
+  {
+    "id": "stone-pillar",
+    "material": "stone",
+    "widthPx": 24,
+    "heightPx": 110,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/stone-pillar-intact.png",
+      "damaged": "/assets/blocks/stone-pillar-damaged.png",
+      "broken": "/assets/blocks/stone-pillar-broken.png"
+    }
+  },
+  {
+    "id": "stone-pillar-tall",
+    "material": "stone",
+    "widthPx": 24,
+    "heightPx": 220,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/stone-pillar-tall-intact.png",
+      "damaged": "/assets/blocks/stone-pillar-tall-damaged.png",
+      "broken": "/assets/blocks/stone-pillar-tall-broken.png"
+    }
+  },
+  {
+    "id": "stone-block",
+    "material": "stone",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/stone-block-intact.png",
+      "damaged": "/assets/blocks/stone-block-damaged.png",
+      "broken": "/assets/blocks/stone-block-broken.png"
+    }
+  },
+  {
+    "id": "stone-wide",
+    "material": "stone",
+    "widthPx": 140,
+    "heightPx": 70,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/stone-wide-intact.png",
+      "damaged": "/assets/blocks/stone-wide-damaged.png",
+      "broken": "/assets/blocks/stone-wide-broken.png"
+    }
+  },
+  {
+    "id": "stone-triangle",
+    "material": "stone",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "triangle",
+    "states": {
+      "intact": "/assets/blocks/stone-triangle-intact.png",
+      "damaged": "/assets/blocks/stone-triangle-damaged.png",
+      "broken": "/assets/blocks/stone-triangle-broken.png"
+    }
+  },
+  {
+    "id": "stone-ball",
+    "material": "stone",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "circle",
+    "states": {
+      "intact": "/assets/blocks/stone-ball-intact.png",
+      "damaged": "/assets/blocks/stone-ball-damaged.png",
+      "broken": "/assets/blocks/stone-ball-broken.png"
+    }
+  },
+  {
+    "id": "glass-plank-long",
+    "material": "glass",
+    "widthPx": 220,
+    "heightPx": 24,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/glass-plank-long-intact.png",
+      "damaged": "/assets/blocks/glass-plank-long-damaged.png",
+      "broken": "/assets/blocks/glass-plank-long-broken.png"
+    }
+  },
+  {
+    "id": "glass-plank-short",
+    "material": "glass",
+    "widthPx": 110,
+    "heightPx": 24,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/glass-plank-short-intact.png",
+      "damaged": "/assets/blocks/glass-plank-short-damaged.png",
+      "broken": "/assets/blocks/glass-plank-short-broken.png"
+    }
+  },
+  {
+    "id": "glass-pillar",
+    "material": "glass",
+    "widthPx": 24,
+    "heightPx": 110,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/glass-pillar-intact.png",
+      "damaged": "/assets/blocks/glass-pillar-damaged.png",
+      "broken": "/assets/blocks/glass-pillar-broken.png"
+    }
+  },
+  {
+    "id": "glass-pillar-tall",
+    "material": "glass",
+    "widthPx": 24,
+    "heightPx": 220,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/glass-pillar-tall-intact.png",
+      "damaged": "/assets/blocks/glass-pillar-tall-damaged.png",
+      "broken": "/assets/blocks/glass-pillar-tall-broken.png"
+    }
+  },
+  {
+    "id": "glass-block",
+    "material": "glass",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/glass-block-intact.png",
+      "damaged": "/assets/blocks/glass-block-damaged.png",
+      "broken": "/assets/blocks/glass-block-broken.png"
+    }
+  },
+  {
+    "id": "glass-wide",
+    "material": "glass",
+    "widthPx": 140,
+    "heightPx": 70,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/glass-wide-intact.png",
+      "damaged": "/assets/blocks/glass-wide-damaged.png",
+      "broken": "/assets/blocks/glass-wide-broken.png"
+    }
+  },
+  {
+    "id": "glass-triangle",
+    "material": "glass",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "triangle",
+    "states": {
+      "intact": "/assets/blocks/glass-triangle-intact.png",
+      "damaged": "/assets/blocks/glass-triangle-damaged.png",
+      "broken": "/assets/blocks/glass-triangle-broken.png"
+    }
+  },
+  {
+    "id": "glass-ball",
+    "material": "glass",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "circle",
+    "states": {
+      "intact": "/assets/blocks/glass-ball-intact.png",
+      "damaged": "/assets/blocks/glass-ball-damaged.png",
+      "broken": "/assets/blocks/glass-ball-broken.png"
+    }
+  },
+  {
+    "id": "metal-plank-long",
+    "material": "metal",
+    "widthPx": 220,
+    "heightPx": 24,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/metal-plank-long-intact.png",
+      "damaged": "/assets/blocks/metal-plank-long-damaged.png",
+      "broken": "/assets/blocks/metal-plank-long-broken.png"
+    }
+  },
+  {
+    "id": "metal-plank-short",
+    "material": "metal",
+    "widthPx": 110,
+    "heightPx": 24,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/metal-plank-short-intact.png",
+      "damaged": "/assets/blocks/metal-plank-short-damaged.png",
+      "broken": "/assets/blocks/metal-plank-short-broken.png"
+    }
+  },
+  {
+    "id": "metal-pillar",
+    "material": "metal",
+    "widthPx": 24,
+    "heightPx": 110,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/metal-pillar-intact.png",
+      "damaged": "/assets/blocks/metal-pillar-damaged.png",
+      "broken": "/assets/blocks/metal-pillar-broken.png"
+    }
+  },
+  {
+    "id": "metal-pillar-tall",
+    "material": "metal",
+    "widthPx": 24,
+    "heightPx": 220,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/metal-pillar-tall-intact.png",
+      "damaged": "/assets/blocks/metal-pillar-tall-damaged.png",
+      "broken": "/assets/blocks/metal-pillar-tall-broken.png"
+    }
+  },
+  {
+    "id": "metal-block",
+    "material": "metal",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/metal-block-intact.png",
+      "damaged": "/assets/blocks/metal-block-damaged.png",
+      "broken": "/assets/blocks/metal-block-broken.png"
+    }
+  },
+  {
+    "id": "metal-wide",
+    "material": "metal",
+    "widthPx": 140,
+    "heightPx": 70,
+    "shape": "rect",
+    "states": {
+      "intact": "/assets/blocks/metal-wide-intact.png",
+      "damaged": "/assets/blocks/metal-wide-damaged.png",
+      "broken": "/assets/blocks/metal-wide-broken.png"
+    }
+  },
+  {
+    "id": "metal-triangle",
+    "material": "metal",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "triangle",
+    "states": {
+      "intact": "/assets/blocks/metal-triangle-intact.png",
+      "damaged": "/assets/blocks/metal-triangle-damaged.png",
+      "broken": "/assets/blocks/metal-triangle-broken.png"
+    }
+  },
+  {
+    "id": "metal-ball",
+    "material": "metal",
+    "widthPx": 70,
+    "heightPx": 70,
+    "shape": "circle",
+    "states": {
+      "intact": "/assets/blocks/metal-ball-intact.png",
+      "damaged": "/assets/blocks/metal-ball-damaged.png",
+      "broken": "/assets/blocks/metal-ball-broken.png"
+    }
+  }
+]
