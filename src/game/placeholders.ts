@@ -216,7 +216,12 @@ export function blockPlaceholder(
 }
 
 /** Procedural backdrop when `bg:world-N` is missing. Drawn directly, not as a texture. */
-export function drawBackdrop(scene: Phaser.Scene, world: number, width: number, groundY: number): void {
+export function drawBackdrop(
+  scene: Phaser.Scene,
+  world: number,
+  width: number,
+  groundY: number,
+): Phaser.GameObjects.Graphics {
   const p = WORLD_PALETTE[world] ?? WORLD_PALETTE[1]!;
   const g = scene.add.graphics().setDepth(-100);
   g.fillGradientStyle(p.skyTop, p.skyTop, p.skyBottom, p.skyBottom, 1);
@@ -225,6 +230,7 @@ export function drawBackdrop(scene: Phaser.Scene, world: number, width: number, 
   for (let x = -400; x < width + 600; x += 520) {
     g.fillEllipse(x, groundY + 40, 900, 360 + ((x * 37) % 140));
   }
+  return g;
 }
 
 /** Placeholder slingshot halves (back fork and front fork). */

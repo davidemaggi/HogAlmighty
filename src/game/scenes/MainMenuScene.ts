@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
-import { dayForDate, isCampaignComplete, isUnlocked } from '../../core/campaign';
+import { dayForDate, isCampaignComplete, worldOfMonth } from '../../core/campaign';
+import { driftingClouds, mascot, panel, sceneBackdrop } from '../decor';
 import { freshSeed } from '../env';
 import { languagePicker } from '../flags';
 import { i18n, t } from '../i18n';
 import { services } from '../services';
 import { COLORS, FONT, HEIGHT, WIDTH, css } from '../theme';
 import { button, title } from '../ui';
-import { characterTexture } from '../views';
 
 export class MainMenuScene extends Phaser.Scene {
   constructor() {
@@ -18,25 +18,24 @@ export class MainMenuScene extends Phaser.Scene {
     const cleared = s.progress.clearedDayKeys();
     const purgatoryOpen = s.devUnlocked || isCampaignComplete(s.campaign, cleared);
 
+    const now = new Date();
+    const today = dayForDate(s.campaign, now);
     this.cameras.main.setBackgroundColor(css(COLORS.panel));
-    title(this, WIDTH / 2, 200, 'HOG ALMIGHTY', 140);
-    title(this, WIDTH / 2, 320, t('app.tagline'), 52).setColor(css(COLORS.pink));
+    sceneBackdrop(this, worldOfMonth(now.getMonth() + 1), 0.2);
+    driftingClouds(this, 5, 300);
+    title(this, WIDTH / 2, 170, 'HOG ALMIGHTY', 140);
+    title(this, WIDTH / 2, 285, t('app.tagline'), 52).setColor(css(COLORS.pink));
 
-    const pig = this.add
-      .image(WIDTH / 2 - 560, 260, characterTexture(this, 'pig-male', 'idle'))
-      .setDisplaySize(180, 180);
-    this.tweens.add({
-      targets: pig,
-      y: 230,
-      angle: 12,
-      yoyo: true,
-      repeat: -1,
-      duration: 900,
-      ease: 'Sine.inOut',
-    });
-    this.add
-      .image(WIDTH / 2 + 560, 270, characterTexture(this, 'robed-man', 'idle'))
-      .setDisplaySize(110, 210);
+    // The cast: pigs on the left, the robed faithful (and today's boss) on the right.
+    const ground = HEIGHT - 40;
+    mascot(this, 'pig-male', 230, ground, { height: 170, bob: 26, swing: 10 });
+    mascot(this, 'pig-female', 420, ground, { height: 140, bob: 18, swing: -8, delay: 250 });
+    mascot(this, 'hog', 120, ground - 230, { height: 120, bob: 14, delay: 500 });
+    mascot(this, 'robed-man', WIDTH - 400, ground, { height: 230, bob: 4, flip: true });
+    mascot(this, 'robed-woman', WIDTH - 230, ground, { height: 215, bob: 4, delay: 300, flip: true });
+    mascot(this, 'cherub', WIDTH - 160, ground - 330, { height: 110, bob: 22, swing: 6, delay: 150 });
+    if (today?.feast)
+      mascot(this, today.feast.bossId, WIDTH - 600, ground, { height: 300, bob: 6, flip: true });
 
     button(this, WIDTH / 2, 520, t('menu.campaign'), () => this.scene.start('LevelSelect'));
     button(
@@ -53,15 +52,15 @@ export class MainMenuScene extends Phaser.Scene {
           fontFamily: FONT,
           fontSize: '26px',
           color: css(COLORS.cream),
+          stroke: css(COLORS.ink),
+          strokeThickness: 6,
         })
-        .setOrigin(0.5)
-        .setAlpha(0.7);
+        .setOrigin(0.5);
     }
 
-    const today = dayForDate(s.campaign, new Date());
     if (today) {
-      const open = isUnlocked(today, s.campaign, cleared);
       const tr = i18n();
+      panel(this, WIDTH / 2 - 520, 780, 1040, 210, 0.6);
       const line = today.feast
         ? t('menu.todayFeast', { name: tr.feastName(today.feast.id) })
         : t('menu.todaySaint', { name: tr.saint(today.month, today.day) });
@@ -73,29 +72,14 @@ export class MainMenuScene extends Phaser.Scene {
           fontStyle: 'bold',
         })
         .setOrigin(0.5);
-      if (open) {
-        button(
-          this,
-          WIDTH / 2,
-          920,
-          t('menu.playToday'),
-          () => this.scene.start('Game', { mode: 'campaign', dayIndex: today.index }),
-          {
-            width: 620,
-            fontSize: 32,
-            color: COLORS.gold,
-          },
-        );
-      } else {
-        this.add
-          .text(WIDTH / 2, 885, t('menu.todayLocked'), {
-            fontFamily: FONT,
-            fontSize: '26px',
-            color: css(COLORS.cream),
-          })
-          .setOrigin(0.5)
-          .setAlpha(0.7);
-      }
+      button(
+        this,
+        WIDTH / 2,
+        920,
+        t('menu.playToday'),
+        () => this.scene.start('Game', { mode: 'campaign', dayIndex: today.index }),
+        { width: 620, fontSize: 32, color: COLORS.gold },
+      );
     }
     languagePicker(this, WIDTH - 40, 70);
     if (s.devUnlocked) {

@@ -14,14 +14,13 @@ const EN = {
   'menu.todayFeast': 'Today: {name}',
   'menu.todaySaint': "Today's saint: {name}",
   'menu.playToday': 'Play today (double blessings)',
-  'menu.todayLocked': 'Reach this day in the calendar to earn its blessing.',
 
   'select.back': '← Menu',
   'select.world': 'World {world} · {season}',
   'select.pick': 'Pick a day. Each one belongs to its saint.',
+  'select.today': 'TODAY',
   'select.boss': 'BOSS',
   'select.best': 'best {score}',
-  'select.locked': '(locked: clear the days before it)',
 
   'game.loading': 'Consecrating the battlefield…',
   'game.failed': 'This level could not be prepared.\nPress Esc to go back.',
@@ -89,14 +88,13 @@ const IT: Messages = {
   'menu.todayFeast': 'Oggi: {name}',
   'menu.todaySaint': 'Il santo di oggi: {name}',
   'menu.playToday': 'Gioca oggi (doppia benedizione)',
-  'menu.todayLocked': 'Raggiungi questo giorno nel calendario per ricevere la sua benedizione.',
 
   'select.back': '← Menu',
   'select.world': 'Mondo {world} · {season}',
   'select.pick': 'Scegli un giorno. Ognuno appartiene al suo santo.',
+  'select.today': 'OGGI',
   'select.boss': 'BOSS',
   'select.best': 'record {score}',
-  'select.locked': '(bloccato: completa prima i giorni precedenti)',
 
   'game.loading': 'Consacrazione del campo di battaglia…',
   'game.failed': 'Impossibile preparare questo livello.\nPremi Esc per tornare indietro.',
