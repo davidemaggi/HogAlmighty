@@ -13,6 +13,8 @@ import { createLogger } from '../core/util/logger';
 import {
   ASSET_ROOT,
   bgKey,
+  bgVariantKey,
+  BG_VARIANTS,
   blockKey,
   charKey,
   RESULTS_LOSE,
@@ -193,6 +195,9 @@ export function buildAssetManifest(input: ManifestInput): AssetManifest {
   }
   for (let w = 1; w <= WORLD_COUNT; w++) {
     images.push({ key: bgKey(w), url: `${ASSET_ROOT}/backgrounds/world-${w}.png` });
+    for (const v of BG_VARIANTS) {
+      images.push({ key: bgVariantKey(w, v), url: `${ASSET_ROOT}/backgrounds/world-${w}-${v}.png` });
+    }
   }
   images.push({ key: RESULTS_WIN, url: `${ASSET_ROOT}/backgrounds/results-win.png` });
   images.push({ key: RESULTS_LOSE, url: `${ASSET_ROOT}/backgrounds/results-lose.png` });

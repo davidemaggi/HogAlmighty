@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { bgKey, hintBox, SLINGSHOT_BACK, SLINGSHOT_FRONT } from '../../assets';
+import { hintBox, pickBackground, SLINGSHOT_BACK, SLINGSHOT_FRONT } from '../../assets';
 import { resolveDayLevel, todayBlessing, type CampaignDay, type TodayBlessing } from '../../core/campaign';
 import type { Level } from '../../core/data/schemas';
 import { generateValidLevel } from '../../core/gen';
@@ -181,12 +181,15 @@ export class GameScene extends Phaser.Scene {
     cam.setZoom(zoom).centerOn(frame.cx, frame.cy);
     const palette = WORLD_PALETTE[level.world] ?? WORLD_PALETTE[1]!;
 
-    const bg = bgKey(level.world === 0 ? 5 : level.world);
-    if (level.world !== 0 && this.textures.exists(bg)) {
+    const bg =
+      level.world === 0
+        ? undefined
+        : pickBackground(level.world, level.id, (key) => this.textures.exists(key));
+    if (bg) {
       // The painting lives in screen space (BackdropScene, rendered below this one) so it is
       // framed like the menus instead of being stretched over the whole level.
       cam.setBackgroundColor('rgba(0,0,0,0)');
-      this.scene.launch('Backdrop', { game: this, world: level.world });
+      this.scene.launch('Backdrop', { game: this, key: bg });
     } else {
       drawBackdrop(this, level.world, width, level.groundY);
     }

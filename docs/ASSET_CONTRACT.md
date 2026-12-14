@@ -8,16 +8,16 @@ This is the agreement between the game code and the art in `public/assets/`. The
 
 All paths are relative to `public/assets/`. A leading `/` in a JSON path is accepted and stripped.
 
-| File                           | Content                                  |
-| ------------------------------ | ---------------------------------------- |
-| `characters/characters.json`   | Character entries (see below)            |
-| `characters/{id}/{state}.png`  | Character images (referenced from JSON)  |
-| `blocks/blocks.json`           | Block entries (see below)                |
-| `backgrounds/world-{1..5}.png` | One background per season                |
-| `backgrounds/results-*.png`    | Results screen, win and lose (optional)  |
-| `ui/slingshot-back.png`        | Slingshot part drawn behind the pig      |
-| `ui/slingshot-front.png`       | Slingshot part drawn in front of the pig |
-| `audio/{id}.mp3\|ogg\|wav`     | Optional sound/music override (below)    |
+| File                           | Content                                                      |
+| ------------------------------ | ------------------------------------------------------------ |
+| `characters/characters.json`   | Character entries (see below)                                |
+| `characters/{id}/{state}.png`  | Character images (referenced from JSON)                      |
+| `blocks/blocks.json`           | Block entries (see below)                                    |
+| `backgrounds/world-{1..5}.png` | One background per season (plus optional `-b`/`-c` variants) |
+| `backgrounds/results-*.png`    | Results screen, win and lose (optional)                      |
+| `ui/slingshot-back.png`        | Slingshot part drawn behind the pig                          |
+| `ui/slingshot-front.png`       | Slingshot part drawn in front of the pig                     |
+| `audio/{id}.mp3\|ogg\|wav`     | Optional sound/music override (below)                        |
 
 ## characters.json
 
@@ -155,6 +155,8 @@ Either a bare array or `{ "blocks": [...] }`. Entries override the built-in cata
 
 The results screens draw a translucent panel and three buttons in the centre, so keep the middle of those images calm. Over a painted results background the game only adds sparkles (win) or lightning flashes (lose); without it, the whole scene is drawn procedurally.
 
+Each season can have up to two more backgrounds, `world-{n}-b.png` and `world-{n}-c.png` (same size and treatment). A level picks one of the season's files that exist, from its level id, so a day always shows the same place; missing variants are skipped. Prompts: [ART_REQUEST_SCENERY.md](ART_REQUEST_SCENERY.md). In the game the painting is drawn in screen space and covers the screen like in the menus, with a slight parallax; the level occupies the bottom third and the HUD the top corners.
+
 Generated Endless levels (world 0) use a procedural backdrop. A missing background falls back to the procedural one for that season.
 
 ## Audio (optional)
@@ -178,4 +180,4 @@ Every sound is synthesised in code (`src/game/audio.ts`), so no audio file is re
 
 ## Texture keys (for code)
 
-`char:{id}:{state}`, `block:{id}:{state}`, `bg:world-{n}`, `bg:results-win`, `bg:results-lose`, `ui:slingshot-back`, `ui:slingshot-front`. Placeholders use the same key prefixed with `ph:`.
+`char:{id}:{state}`, `block:{id}:{state}`, `bg:world-{n}`, `bg:world-{n}-{b|c}`, `bg:results-win`, `bg:results-lose`, `ui:slingshot-back`, `ui:slingshot-front`. Placeholders use the same key prefixed with `ph:`.

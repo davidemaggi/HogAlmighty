@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { bgKey } from '../../assets';
 import { HEIGHT, WIDTH } from '../theme';
 import type { GameScene } from './GameScene';
 
@@ -23,15 +22,14 @@ export class BackdropScene extends Phaser.Scene {
     super('Backdrop');
   }
 
-  init(data: { game: GameScene; world: number }): void {
+  init(data: { game: GameScene; key: string }): void {
     this.game_ = data.game;
     this.img = undefined;
   }
 
-  create(data: { game: GameScene; world: number }): void {
-    const key = bgKey(data.world);
-    if (!this.textures.exists(key)) return;
-    this.img = this.add.image(WIDTH / 2, HEIGHT / 2, key);
+  create(data: { game: GameScene; key: string }): void {
+    if (!this.textures.exists(data.key)) return;
+    this.img = this.add.image(WIDTH / 2, HEIGHT / 2, data.key);
     this.baseScale = Math.max(WIDTH / this.img.width, HEIGHT / this.img.height) * MARGIN;
     this.img.setScale(this.baseScale);
   }

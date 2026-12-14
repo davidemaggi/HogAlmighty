@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import characters from './__fixtures__/characters.json';
 import charactersMixed from './__fixtures__/characters-mixed.json';
 import blocks from './__fixtures__/blocks.json';
-import { anchorOffset, blockTextureChain, buildAssetManifest, characterTextureChain, pickTexture, placeholderKey } from '.';
+import { anchorOffset, pickBackground, blockTextureChain, buildAssetManifest, characterTextureChain, pickTexture, placeholderKey } from '.';
 import { createContentRegistry } from '../core/data/registry';
 import { setLogLevel } from '../core/util/logger';
 import { createSimulation } from '../core/headless';
@@ -72,5 +72,22 @@ describe('asset manifest', () => {
     expect(chain).toEqual(['char:boar:damaged', 'char:boar:idle', placeholderKey('char:boar:damaged')]);
     expect(pickTexture(chain, (k) => k === 'char:boar:idle')).toBe('char:boar:idle');
     expect(pickTexture(blockTextureChain('glass-block', 'broken'), () => false)).toBe('ph:block:glass-block:broken');
+  });
+});
+
+describe('season background variants', () => {
+  it('loads the variants and picks one per level, falling back to what exists', () => {
+    const urls = buildAssetManifest({ characters, blocks }).images.map((i) => i.url);
+    expect(urls).toContain('assets/backgrounds/world-3-b.png');
+    expect(urls).toContain('assets/backgrounds/world-3-c.png');
+
+    const all = () => true;
+    const ids = Array.from({ length: 40 }, (_, i) => `day-${i}`);
+    const picked = new Set(ids.map((id) => pickBackground(2, id, all)));
+    expect(picked).toEqual(new Set(['bg:world-2', 'bg:world-2-b', 'bg:world-2-c']));
+    expect(pickBackground(2, 'day-7', all)).toBe(pickBackground(2, 'day-7', all));
+
+    expect(pickBackground(2, 'day-7', (k) => k === 'bg:world-2')).toBe('bg:world-2');
+    expect(pickBackground(2, 'day-7', () => false)).toBeUndefined();
   });
 });
