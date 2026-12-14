@@ -110,8 +110,15 @@ class AudioDirector {
         }
       });
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
     this.music(this.wantedMusic);
+  }
+
+  /** Pause everything while the tab/app is in the background (phones keep playing otherwise). */
+  setHidden(hidden: boolean): void {
+    if (!this.ctx) return;
+    if (hidden) void this.ctx.suspend().catch(() => undefined);
+    else void this.ctx.resume().catch(() => undefined);
   }
 
   play(id: SoundId, opts: PlayOptions = {}): void {
@@ -643,8 +650,9 @@ export function initAudio(store: SettingsStore): void {
   director = new AudioDirector(store);
   if (typeof window === 'undefined') return;
   const unlock = (): void => director.unlock();
-  window.addEventListener('pointerdown', unlock);
-  window.addEventListener('keydown', unlock);
+  // iOS Safari only unlocks audio inside touchend/click, others accept pointerdown.
+  for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock);
+  document.addEventListener('visibilitychange', () => director.setHidden(document.hidden));
 }
 
 export function audio(): AudioDirector {
