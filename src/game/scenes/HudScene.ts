@@ -35,13 +35,13 @@ export class HudScene extends Phaser.Scene {
     this.scoreText = this.add.text(WIDTH - 30, 22, '', { ...style, fontSize: '48px' }).setOrigin(1, 0);
     this.pigsText = this.add.text(WIDTH - 30, 84, '', { ...style, fontSize: '28px' }).setOrigin(1, 0);
     this.hint = this.add.text(WIDTH / 2, 1040, '', { ...style, fontSize: '28px' }).setOrigin(0.5);
-    soundToggle(this, WIDTH - 500, 1025);
-    button(this, WIDTH - 330, 1025, t('hud.retry'), () => this.game_.restart(), {
+    soundToggle(this, WIDTH - 500, 165);
+    button(this, WIDTH - 330, 165, t('hud.retry'), () => this.game_.restart(), {
       width: 220,
       height: 64,
       fontSize: 26,
     });
-    button(this, WIDTH - 110, 1025, t('hud.back'), () => this.game_.leave(), {
+    button(this, WIDTH - 110, 165, t('hud.back'), () => this.game_.leave(), {
       width: 160,
       height: 64,
       fontSize: 26,

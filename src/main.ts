@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { BackdropScene } from './game/scenes/BackdropScene';
 import { BootScene } from './game/scenes/BootScene';
 import { GameScene } from './game/scenes/GameScene';
 import { HudScene } from './game/scenes/HudScene';
@@ -30,7 +31,16 @@ const game = new Phaser.Game({
   },
   loader: { maxRetries: 0 },
   input: { activePointers: 2 },
-  scene: [BootScene, PreloadScene, MainMenuScene, LevelSelectScene, GameScene, HudScene, ResultsScene],
+  scene: [
+    BootScene,
+    PreloadScene,
+    MainMenuScene,
+    LevelSelectScene,
+    BackdropScene,
+    GameScene,
+    HudScene,
+    ResultsScene,
+  ],
 });
 
 setupPlatform(game);

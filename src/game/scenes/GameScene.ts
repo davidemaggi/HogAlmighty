@@ -160,6 +160,17 @@ export class GameScene extends Phaser.Scene {
     this.scene.launch('Hud', { game: this });
   }
 
+  /** Camera offset from the overview (world px) and zoom ratio, for the backdrop parallax. */
+  backdropView(): { dx: number; dy: number; zoomRatio: number } {
+    const cam = this.cameras.main;
+    const o = this.overview;
+    return {
+      dx: cam.midPoint.x - o.cx,
+      dy: cam.midPoint.y - o.cy,
+      zoomRatio: cam.zoom / o.zoom,
+    };
+  }
+
   private buildScenery(level: Level): void {
     const { width, height } = level.bounds;
     const cam = this.cameras.main;
@@ -172,16 +183,10 @@ export class GameScene extends Phaser.Scene {
 
     const bg = bgKey(level.world === 0 ? 5 : level.world);
     if (level.world !== 0 && this.textures.exists(bg)) {
-      const viewW = WIDTH / zoom;
-      const viewH = HEIGHT / zoom;
-      // Bottom-anchored and oversized so the follow camera can rise above the overview.
-      const img = this.add
-        .image(frame.cx, frame.bottom + 20, bg)
-        .setOrigin(0.5, 1)
-        .setDepth(-100);
-      const k = Math.max(viewW / img.width, viewH / img.height) * 1.35;
-      img.setScale(k);
-      cam.setBackgroundColor(css(palette.skyTop));
+      // The painting lives in screen space (BackdropScene, rendered below this one) so it is
+      // framed like the menus instead of being stretched over the whole level.
+      cam.setBackgroundColor('rgba(0,0,0,0)');
+      this.scene.launch('Backdrop', { game: this, world: level.world });
     } else {
       drawBackdrop(this, level.world, width, level.groundY);
     }
@@ -189,19 +194,17 @@ export class GameScene extends Phaser.Scene {
     const ground = this.add.graphics().setDepth(-10);
     ground.fillStyle(palette.ground, 1).fillRect(-3000, level.groundY, width + 6000, height + 2000);
     ground.lineStyle(6, COLORS.ink, 1).lineBetween(-3000, level.groundY, width + 3000, level.groundY);
+    // Terrain (hills): every shape is first drawn a little larger in ink, then all fills go on
+    // top, so only the outline of the union shows and ramps join plateaus without seams. The
+    // ground is drawn above both and hides whatever sits below groundY.
+    const hillColor = Phaser.Display.Color.ValueToColor(palette.ground).darken(8).color;
+    const OUTLINE = 4;
     for (const t of level.terrain) {
-      const r = this.add
-        .rectangle(
-          t.x,
-          t.y,
-          t.width,
-          t.height,
-          Phaser.Display.Color.ValueToColor(palette.ground).darken(15).color,
-        )
-        .setStrokeStyle(4, COLORS.ink)
+      this.add
+        .rectangle(t.x, t.y, t.width + 2 * OUTLINE, t.height + 2 * OUTLINE, COLORS.ink)
         .setRotation(t.angle)
-        .setDepth(-5);
-      void r;
+        .setDepth(-12);
+      this.add.rectangle(t.x, t.y, t.width, t.height, hillColor).setRotation(t.angle).setDepth(-11);
     }
     if (level.water) {
       this.add
@@ -536,16 +539,19 @@ export class GameScene extends Phaser.Scene {
       newBest,
     };
     this.scene.stop('Hud');
+    this.scene.stop('Backdrop');
     this.scene.start('Results', data);
   }
 
   restart(): void {
     this.scene.stop('Hud');
+    this.scene.stop('Backdrop');
     this.scene.restart(this.data_);
   }
 
   leave(): void {
     this.scene.stop('Hud');
+    this.scene.stop('Backdrop');
     if (this.data_.mode === 'campaign' && this.day)
       this.scene.start('LevelSelect', { month: this.day.month });
     else this.scene.start('MainMenu');
