@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { trim } from './sprites.mjs';
 process.chdir(fileURLToPath(new URL('../../', import.meta.url)));
@@ -70,11 +70,28 @@ for (const name of ['results-win', 'results-lose']) {
   const { width, height, hasAlpha } = await sharp(base + '/backgrounds/' + name + '.png').metadata();
   assert.deepEqual([width, height, hasAlpha], [1920, 1080, false], name);
 }
+const scenery = [];
 for (let i = 0; i < 5; i++) {
   const bg = sharp(base + '/backgrounds/world-' + (i + 1) + '.png');
   const { width, height } = await bg.metadata();
   assert.deepEqual([width, height], [1920, 1080]);
   layers.push({ input: await bg.resize(320).png().toBuffer(), left: 720, top: i * 190 });
+  for (const [column, variant] of ['b', 'c'].entries()) {
+    const file = `${base}/backgrounds/world-${i + 1}-${variant}.png`;
+    const image = sharp(file);
+    const meta = await image.metadata();
+    assert.deepEqual([meta.format, meta.width, meta.height, meta.hasAlpha], ['png', 1920, 1080, false], file);
+    assert(statSync(file).size < 1_500_000, file + ' exceeds 1.5 MB');
+    if (process.argv.includes('--preview')) {
+      scenery.push({ input: await image.resize(480).png().toBuffer(), left: column * 486, top: i * 276 });
+    }
+  }
+}
+if (scenery.length) {
+  await sharp({ create: { width: 966, height: 1374, channels: 3, background: '#fff9ed' } })
+    .composite(scenery)
+    .png()
+    .toFile('assets/style/scenery-preview.png');
 }
 const original = await sharp(await trim('assets/raw/slingshot.png'))
   .resize(320, 480, { fit: 'contain', position: 'bottom', background: '#00000000' })
@@ -111,7 +128,7 @@ if (process.argv.includes('--preview')) {
     .png()
     .toFile('assets/style/preview.png');
 }
-console.log(keys.length - missing.length, 'sprites, 7 backgrounds and split slingshot checked');
+console.log(keys.length - missing.length, 'sprites, 17 backgrounds and split slingshot checked');
 assert.deepEqual(missing, []);
 
 const blocks = JSON.parse(readFileSync(base + '/blocks/blocks.json'));
