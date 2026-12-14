@@ -37,6 +37,14 @@ export interface HudState {
 const GRAB_RADIUS = 150;
 const MAX_STEPS_PER_FRAME = 6;
 const END_DELAY_MS = 1400;
+/** Never zoom in further than this (small levels). */
+const MAX_ZOOM = 1.3;
+/** Zoom used while following a pig in flight (never below the overview zoom). */
+const FOLLOW_ZOOM = 1.15;
+/** Seconds the camera lingers on the impact before easing back to the overview. */
+const IMPACT_LINGER = 0.7;
+/** Camera easing rate (1/s). */
+const CAMERA_EASE = 3.5;
 
 export function endlessDifficulty(depth: number): number {
   return Math.min(1, 0.3 + (depth - 1) * 0.07);
@@ -59,6 +67,8 @@ export class GameScene extends Phaser.Scene {
   private bands!: Phaser.GameObjects.Graphics;
   private dots!: Phaser.GameObjects.Graphics;
   private queue: Phaser.GameObjects.Image[] = [];
+  private overview = { zoom: 1, cx: 0, cy: 0, left: 0, right: 0, bottom: 0 };
+  private followed: { id: number; linger: number } | null = null;
 
   constructor() {
     super('Game');
@@ -151,17 +161,25 @@ export class GameScene extends Phaser.Scene {
   private buildScenery(level: Level): void {
     const { width, height } = level.bounds;
     const cam = this.cameras.main;
-    const zoom = Math.min(WIDTH / width, HEIGHT / height);
-    cam.setZoom(zoom).centerOn(width / 2, height / 2);
+    const frame = this.actionFrame(level);
+    this.overview = frame;
+    // Backdrop is sized for the widest view; the follow camera only zooms in from there.
+    const zoom = frame.zoom;
+    cam.setZoom(zoom).centerOn(frame.cx, frame.cy);
     const palette = WORLD_PALETTE[level.world] ?? WORLD_PALETTE[1]!;
 
     const bg = bgKey(level.world === 0 ? 5 : level.world);
     if (level.world !== 0 && this.textures.exists(bg)) {
       const viewW = WIDTH / zoom;
       const viewH = HEIGHT / zoom;
-      const img = this.add.image(width / 2, height / 2, bg).setDepth(-100);
-      const k = Math.max(viewW / img.width, viewH / img.height);
+      // Bottom-anchored and oversized so the follow camera can rise above the overview.
+      const img = this.add
+        .image(frame.cx, frame.bottom + 20, bg)
+        .setOrigin(0.5, 1)
+        .setDepth(-100);
+      const k = Math.max(viewW / img.width, viewH / img.height) * 1.35;
       img.setScale(k);
+      cam.setBackgroundColor(css(palette.skyTop));
     } else {
       drawBackdrop(this, level.world, width, level.groundY);
     }
@@ -214,6 +232,33 @@ export class GameScene extends Phaser.Scene {
     this.slingPig = this.add.image(anchor.x, anchor.y, '__DEFAULT').setDepth(20).setVisible(false);
   }
 
+  /**
+   * Camera framing: just the action (slingshot to the far side of the structures), with the
+   * ground near the bottom of the screen. Empty sky and field are cropped so figures read bigger.
+   */
+  private actionFrame(level: Level): GameScene['overview'] {
+    const reg = services().registry;
+    let right = level.slingshot.x + 600;
+    let top = level.slingshot.y - 320;
+    for (const b of level.blocks) {
+      const def = reg.blocks.get(b.block);
+      const half = def ? Math.hypot(def.widthPx, def.heightPx) / 2 : 60;
+      right = Math.max(right, b.x + half);
+      top = Math.min(top, b.y - half);
+    }
+    for (const e of level.enemies) {
+      right = Math.max(right, e.x + 60);
+      top = Math.min(top, e.y - 90);
+    }
+    const left = level.slingshot.x - 240;
+    right += 200;
+    top -= 160;
+    const bottom = level.groundY + 70;
+    const zoom = Math.min(WIDTH / (right - left), HEIGHT / (bottom - top), MAX_ZOOM);
+    const viewH = HEIGHT / zoom;
+    return { zoom, cx: (left + right) / 2, cy: bottom - viewH / 2, left, right, bottom };
+  }
+
   private bindSimEvents(sim: Simulation): void {
     sim.events.on('launched', () => this.refreshQueue());
     sim.events.on('phase', ({ phase }) => {
@@ -254,7 +299,7 @@ export class GameScene extends Phaser.Scene {
       const sim = this.sim;
       if (!sim || this.ending) return;
       const wp = toWorld(p);
-      if (sim.phase === 'aiming' && sim.pigsRemaining.length > 0 && dist(wp, sim.slingshot) < GRAB_RADIUS) {
+      if (sim.canLaunch && dist(wp, sim.slingshot) < GRAB_RADIUS) {
         this.dragging = true;
         this.updatePull(wp);
       } else if (sim.phase === 'flying') {
@@ -321,7 +366,7 @@ export class GameScene extends Phaser.Scene {
   private drawSling(): void {
     const sim = this.sim!;
     const a = sim.slingshot;
-    const showPig = sim.phase === 'aiming' && sim.pigsRemaining.length > 0 && !this.ending;
+    const showPig = sim.canLaunch && !this.ending;
     this.bands.clear();
     if (!showPig) {
       this.slingPig.setVisible(false);
@@ -357,11 +402,50 @@ export class GameScene extends Phaser.Scene {
     if (n === MAX_STEPS_PER_FRAME) this.accumulator = 0;
     this.views.sync(sim.entities());
     this.drawSling();
+    this.updateCamera(delta / 1000);
 
     if (!this.ending && (sim.phase === 'won' || sim.phase === 'lost')) {
       this.ending = true;
       this.time.delayedCall(END_DELAY_MS, () => this.finish(sim.result()));
     }
+  }
+
+  /**
+   * Overview of the whole level while aiming; while a pig flies, zoom in and follow it until it
+   * hits something, linger briefly on the impact, then ease back.
+   */
+  private updateCamera(dt: number): void {
+    const sim = this.sim!;
+    const cam = this.cameras.main;
+    const o = this.overview;
+    const pig = sim.activePig;
+    if (pig && pig.alive && sim.phase === 'flying' && !this.dragging) {
+      if (this.followed?.id !== pig.id) this.followed = { id: pig.id, linger: IMPACT_LINGER };
+      if (pig.hasImpacted) this.followed.linger -= dt;
+    } else {
+      this.followed = null;
+    }
+    const pigToFollow = this.followed && this.followed.linger > 0 ? pig : null;
+
+    let zoom = o.zoom;
+    let cx = o.cx;
+    let cy = o.cy;
+    if (pigToFollow) {
+      zoom = Math.max(o.zoom, Math.min(FOLLOW_ZOOM, MAX_ZOOM));
+      const viewW = WIDTH / zoom;
+      const viewH = HEIGHT / zoom;
+      cx = Phaser.Math.Clamp(
+        pigToFollow.x,
+        o.left + viewW / 2,
+        Math.max(o.left + viewW / 2, o.right - viewW / 2),
+      );
+      // Keep the ground at the bottom; rise only if the pig would leave the top.
+      cy = Math.min(o.bottom - viewH / 2, pigToFollow.y - 120 + viewH / 2);
+    }
+    const k = 1 - Math.exp(-CAMERA_EASE * dt);
+    const cur = cam.midPoint;
+    cam.setZoom(cam.zoom + (zoom - cam.zoom) * k);
+    cam.centerOn(cur.x + (cx - cur.x) * k, cur.y + (cy - cur.y) * k);
   }
 
   hudState(): HudState | null {
