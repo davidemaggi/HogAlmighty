@@ -1,0 +1,20 @@
+{
+  "name": "Hog Almighty — Swine Intervention",
+  "short_name": "Hog Almighty",
+  "description": "A physics slingshot game: pigs, saints and a calendar of feasts.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#14101c",
+  "theme_color": "#3a2742",
+  "lang": "it",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

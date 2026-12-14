@@ -3,6 +3,7 @@ import type { Locale } from './locale';
 /** English source strings. `{name}` placeholders are filled by the translator. */
 const EN = {
   'app.tagline': 'Swine Intervention',
+  'app.rotate': 'Turn your phone sideways to play',
   'boot.loading': 'Summoning the swine…',
   'boot.failed': 'The physics engine failed to load.\nPlease reload the page.',
   'preload.loading': 'Loading art…',
@@ -77,6 +78,7 @@ export type Messages = Readonly<Record<MessageKey, string>>;
 
 const IT: Messages = {
   'app.tagline': 'Intervento Suino',
+  'app.rotate': 'Ruota il telefono in orizzontale per giocare',
   'boot.loading': 'Evocazione dei maiali…',
   'boot.failed': 'Il motore fisico non si è caricato.\nRicarica la pagina.',
   'preload.loading': 'Caricamento grafica…',

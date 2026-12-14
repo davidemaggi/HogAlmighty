@@ -11,6 +11,7 @@ import { setLogLevel } from './core/util/logger';
 import { defaultStorage, SettingsStore } from './core/persistence';
 import { initI18n } from './game/i18n';
 import { initAudio } from './game/audio';
+import { setupPlatform } from './game/platform';
 
 setLogLevel(import.meta.env.DEV ? 'debug' : 'info');
 const settings = new SettingsStore(defaultStorage());
@@ -31,5 +32,7 @@ const game = new Phaser.Game({
   input: { activePointers: 2 },
   scene: [BootScene, PreloadScene, MainMenuScene, LevelSelectScene, GameScene, HudScene, ResultsScene],
 });
+
+setupPlatform(game);
 
 if (import.meta.env.DEV) (globalThis as { __hog?: Phaser.Game }).__hog = game;
