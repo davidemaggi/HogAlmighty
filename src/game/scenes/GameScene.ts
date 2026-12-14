@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { bgKey, SLINGSHOT_BACK, SLINGSHOT_FRONT } from '../../assets';
+import { bgKey, hintBox, SLINGSHOT_BACK, SLINGSHOT_FRONT } from '../../assets';
 import { resolveDayLevel, todayBlessing, type CampaignDay, type TodayBlessing } from '../../core/campaign';
 import type { Level } from '../../core/data/schemas';
 import { generateValidLevel } from '../../core/gen';
@@ -13,7 +13,7 @@ import { HANDMADE_LEVELS } from '../../levels';
 import { drawBackdrop, slingshotPlaceholders } from '../placeholders';
 import { services } from '../services';
 import { COLORS, FONT, HEIGHT, WIDTH, WORLD_PALETTE, css } from '../theme';
-import { characterArt, characterTexture, EntityViews } from '../views';
+import { characterArt, characterTexture, EntityViews, placeCharacter } from '../views';
 import type { ResultsData } from './ResultsScene';
 
 const log = createLogger('game');
@@ -304,14 +304,13 @@ export class GameScene extends Phaser.Scene {
     waiting.forEach((typeId, i) => {
       const charId = reg.pigs.get(typeId)?.characterIds[0] ?? 'pig-male';
       const art = characterArt(charId);
-      const img = this.add
-        .image(
-          sim.slingshot.x - 90 - i * 62,
-          sim.level.groundY - art.height / 2,
-          characterTexture(this, charId, 'idle'),
-        )
-        .setDisplaySize(art.width, art.height)
-        .setDepth(12);
+      const img = this.add.image(0, 0, characterTexture(this, charId, 'idle')).setDepth(12);
+      placeCharacter(
+        img,
+        art,
+        sim.slingshot.x - 90 - i * 62,
+        sim.level.groundY - hintBox(art.hint).height / 2,
+      );
       this.queue.push(img);
     });
   }
@@ -331,7 +330,7 @@ export class GameScene extends Phaser.Scene {
     const tex = characterTexture(this, charId, 'idle');
     if (this.slingPig.texture.key !== tex) this.slingPig.setTexture(tex);
     const p = this.dragging ? { x: a.x + this.pull.x, y: a.y + this.pull.y } : a;
-    this.slingPig.setVisible(true).setDisplaySize(art.width, art.height).setPosition(p.x, p.y);
+    placeCharacter(this.slingPig.setVisible(true), art, p.x, p.y);
     if (this.dragging) {
       this.bands.lineStyle(7, 0x4a2a18, 1);
       this.bands.lineBetween(a.x + 14, a.y - 4, p.x, p.y);

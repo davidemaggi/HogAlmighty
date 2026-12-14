@@ -22,11 +22,11 @@ export interface LoadItem {
 /** Everything the renderer needs to know about one character, in game pixels. */
 export interface CharacterArt {
   id: string;
-  /** Display size in the game world. */
+  /** Display size in the game world (uniformly scaled texture). */
   width: number;
   height: number;
   anchor: { x: number; y: number };
-  /** Physics hint scaled to game pixels. */
+  /** Physics hint in game pixels. */
   hint: PhysicsHint;
   /** States that have a real file (others fall back, see `textureChain`). */
   states: readonly string[];
@@ -53,10 +53,31 @@ export function assetUrl(path: string): string {
   return path.replace(/^\.?\/+/, '');
 }
 
-function scaleHint(hint: PhysicsHint, k: number): PhysicsHint {
+/** Bounding box of a physics hint, in game pixels. */
+export function hintBox(hint: PhysicsHint): { width: number; height: number } {
   return hint.shape === 'circle'
-    ? { shape: 'circle', radius: hint.radius * k }
-    : { shape: 'capsule', width: hint.width * k, height: hint.height * k };
+    ? { width: hint.radius * 2, height: hint.radius * 2 }
+    : { width: hint.width, height: hint.height };
+}
+
+/**
+ * Where to draw the art relative to the body centre (unrotated, game px):
+ * the art's anchor point is pinned to the matching point of the physics box,
+ * e.g. anchor (0.5, 1) puts the art's bottom edge on the bottom of the hitbox.
+ */
+export function anchorOffset(art: Pick<CharacterArt, 'anchor' | 'hint'>): { x: number; y: number } {
+  const box = hintBox(art.hint);
+  return { x: (art.anchor.x - 0.5) * box.width, y: (art.anchor.y - 0.5) * box.height };
+}
+
+/** Uniform texture → game scale (art is never stretched). */
+function displayScale(id: string, entry: CharacterEntry): number {
+  const game = DEFAULT_CHARACTER_HINTS[id];
+  if (game) {
+    return entry.physics.shape === 'circle' ? game.width / entry.width : game.height / entry.height;
+  }
+  // Unknown (optional) ids: assume the hitbox spans ~85% of the texture height.
+  return hintBox(entry.physics).height / (entry.height * 0.85);
 }
 
 function parseCharacters(raw: unknown, warn: (m: string) => void): Map<string, CharacterEntry> {
@@ -114,9 +135,10 @@ function parseBlocks(raw: unknown, warn: (m: string) => void): BlockDef[] {
  * Validate the art agent's JSON files and turn them into a load list plus the
  * registry overrides. Never throws: anything wrong becomes a warning and a fallback.
  *
- * Sizes: the game owns world sizes (DEFAULT_CHARACTER_HINTS). characters.json
- * describes the art in its own pixels, so its physics hint is scaled by
- * gameWidth / entry.width. Unknown character ids keep their own size.
+ * Units: characters.json `width`/`height` are texture pixels (density only);
+ * `physics` is in game pixels and drives the simulation. The art is drawn at a
+ * uniform scale that maps the texture onto the logical game size
+ * (DEFAULT_CHARACTER_HINTS): by width for circles, by height for capsules.
  */
 export function buildAssetManifest(input: ManifestInput): AssetManifest {
   const warnings: string[] = [];
@@ -134,9 +156,7 @@ export function buildAssetManifest(input: ManifestInput): AssetManifest {
     characters.set(id, { id, width: def.width, height: def.height, anchor: { x: 0.5, y: 0.5 }, hint: def.physics, states: [] });
   }
   for (const [id, entry] of entries) {
-    const def = DEFAULT_CHARACTER_HINTS[id];
-    const k = def ? def.width / entry.width : 1;
-    const hint = scaleHint(entry.physics, k);
+    const k = displayScale(id, entry);
     const known = new Set<string>([...CHARACTER_STATES, ...(EXTRA_CHARACTER_STATES[id] ?? [])]);
     const states: string[] = [];
     for (const [state, path] of Object.entries(entry.states)) {
@@ -149,10 +169,10 @@ export function buildAssetManifest(input: ManifestInput): AssetManifest {
       width: entry.width * k,
       height: entry.height * k,
       anchor: entry.anchor,
-      hint,
+      hint: entry.physics,
       states,
     });
-    hints[id] = hint;
+    hints[id] = entry.physics;
   }
 
   const blocks = parseBlocks(input.blocks, warn);

@@ -1,5 +1,11 @@
 import type Phaser from 'phaser';
-import { blockTextureChain, characterTextureChain, pickTexture, type CharacterArt } from '../assets';
+import {
+  anchorOffset,
+  blockTextureChain,
+  characterTextureChain,
+  pickTexture,
+  type CharacterArt,
+} from '../assets';
 import type { BlockDef } from '../core/data/schemas';
 import { blockVisual, characterVisual, type Entity } from '../core/sim/entities';
 import { blockPlaceholder, characterPlaceholder } from './placeholders';
@@ -31,6 +37,24 @@ export function blockTexture(scene: Phaser.Scene, def: BlockDef, state: string):
   return blockPlaceholder(scene, key, def, services().registry.materials.get(def.material), state);
 }
 
+/** Size an image and pin the art's anchor to the matching point of the (rotated) hitbox centred at x, y. */
+export function placeCharacter(
+  img: Phaser.GameObjects.Image,
+  art: CharacterArt,
+  x: number,
+  y: number,
+  angle = 0,
+): void {
+  const o = anchorOffset(art);
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  img
+    .setDisplaySize(art.width, art.height)
+    .setOrigin(art.anchor.x, art.anchor.y)
+    .setPosition(x + o.x * c - o.y * s, y + o.x * s + o.y * c)
+    .setRotation(angle);
+}
+
 /** Keeps one sprite per live entity in sync with the simulation. */
 export class EntityViews {
   private readonly sprites = new Map<number, Phaser.GameObjects.Image>();
@@ -52,7 +76,8 @@ export class EntityViews {
         sprite.setTexture(texture);
         this.size(sprite, e);
       }
-      sprite.setPosition(e.x, e.y).setRotation(e.angle);
+      if (e.kind === 'block') sprite.setPosition(e.x, e.y).setRotation(e.angle);
+      else placeCharacter(sprite, characterArt(e.characterId), e.x, e.y, e.angle);
     }
     for (const [id, sprite] of this.sprites) {
       if (!seen.has(id)) {

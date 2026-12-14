@@ -1,15 +1,16 @@
 {
   "robed-man": {
-    "width": 200,
-    "height": 400,
-    "physics": { "shape": "capsule", "width": 160, "height": 380 },
+    "width": 256,
+    "height": 384,
+    "anchor": { "x": 0.5, "y": 1 },
+    "physics": { "shape": "capsule", "width": 28, "height": 80 },
     "states": { "idle": "assets/characters/robed-man/idle.png", "damaged": "assets/characters/robed-man/damaged.png" }
   },
-  "cherub": { "width": 128, "physics": { "shape": "circle", "radius": 40 } },
+  "cherub": { "width": 128, "physics": { "shape": "circle", "radius": 20 } },
   "boss-magi": {
     "width": 300,
     "height": 300,
-    "physics": { "shape": "circle", "radius": 120 },
+    "physics": { "shape": "circle", "radius": 51 },
     "states": { "idle": "assets/characters/boss-magi/idle.png" }
   }
 }
