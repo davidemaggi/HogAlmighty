@@ -85,7 +85,7 @@ export class MainMenuScene extends Phaser.Scene {
       );
     }
     languagePicker(this, WIDTH - 40, 70);
-    soundToggle(this, WIDTH - 340, 70);
+    soundToggle(this, WIDTH - 340, 70, 64, true);
     if (s.devUnlocked) {
       this.add.text(20, HEIGHT - 44, 'DEV UNLOCK', { fontFamily: FONT, fontSize: '24px', color: '#ff6b6b' });
     }

@@ -30,6 +30,8 @@ const SOUND_IDS: readonly SoundId[] = [
 ];
 const MUSIC_IDS: readonly MusicId[] = ['menu', 'game'];
 const EXTENSIONS = ['mp3', 'ogg', 'wav'];
+/** Recorded music through the music bus ends up about as loud as the synth track at this gain. */
+const FILE_MUSIC_GAIN = 2.2;
 
 export interface PlayOptions {
   /** 0..1, meaning depends on the sound (pull strength, impact size). */
@@ -62,11 +64,33 @@ class AudioDirector {
   private fileMusic: AudioBufferSourceNode | null = null;
   private sequencer: Sequencer | null = null;
   private readonly lastPlayed = new Map<SoundId, number>();
+  private unlockedAt = -1;
+  private readonly unlockListeners = new Set<() => void>();
 
   constructor(private readonly store: SettingsStore | null) {}
 
   get enabled(): boolean {
     return this.store?.audio ?? true;
+  }
+
+  /** True once a user gesture has created the audio context (browsers block sound before that). */
+  get unlocked(): boolean {
+    return this.ctx !== null;
+  }
+
+  /** True during the gesture that unlocked audio (so a speaker tap then means "on", not "toggle"). */
+  get justUnlocked(): boolean {
+    return this.unlockedAt >= 0 && performance.now() - this.unlockedAt < 700;
+  }
+
+  /** Runs `cb` once audio is unlocked (immediately if it already is). Returns an unsubscribe. */
+  onUnlock(cb: () => void): () => void {
+    if (this.unlocked) {
+      cb();
+      return () => undefined;
+    }
+    this.unlockListeners.add(cb);
+    return () => this.unlockListeners.delete(cb);
   }
 
   setEnabled(on: boolean): void {
@@ -101,6 +125,9 @@ class AudioDirector {
       const data = this.noise.getChannelData(0);
       const r = lcg(7);
       for (let i = 0; i < data.length; i++) data[i] = r() * 2 - 1;
+      this.unlockedAt = performance.now();
+      for (const cb of this.unlockListeners) cb();
+      this.unlockListeners.clear();
       void this.loadFiles().then(() => {
         // A music file may have arrived after the synth track started.
         const m = this.playingMusic;
@@ -130,15 +157,7 @@ class AudioDirector {
     if (now - (this.lastPlayed.get(id) ?? -1) < minGap) return;
     this.lastPlayed.set(id, now);
 
-    const file = this.files.get(id);
-    if (file) {
-      const src = ctx.createBufferSource();
-      src.buffer = file;
-      src.playbackRate.value = id === 'grunt' ? 0.9 + this.rand() * 0.25 : 1;
-      src.connect(this.sfxBus);
-      src.start();
-      return;
-    }
+    if (this.playFile(id, now)) return;
     const t = now + 0.005;
     const k = Math.max(0, Math.min(1, opts.intensity ?? 0.5));
     switch (id) {
@@ -165,6 +184,17 @@ class AudioDirector {
     }
   }
 
+  private playFile(id: SoundId, at: number): boolean {
+    const file = this.files.get(id);
+    if (!file) return false;
+    const src = this.ctx!.createBufferSource();
+    src.buffer = file;
+    if (id === 'grunt') src.playbackRate.value = 0.9 + this.rand() * 0.25;
+    src.connect(this.sfxBus);
+    src.start(at);
+    return true;
+  }
+
   /** Switch background music (null = silence). Safe to call before unlock. */
   music(id: MusicId | null): void {
     this.wantedMusic = id;
@@ -182,7 +212,10 @@ class AudioDirector {
       const src = ctx.createBufferSource();
       src.buffer = file;
       src.loop = true;
-      src.connect(this.musicBus);
+      // The bus level suits the quiet synth track; recorded music needs more.
+      const gain = ctx.createGain();
+      gain.gain.value = FILE_MUSIC_GAIN;
+      src.connect(gain).connect(this.musicBus);
       src.start();
       this.fileMusic = src;
     } else {
@@ -439,7 +472,8 @@ class AudioDirector {
       this.brass(t + at, note, dur, 0.22);
       this.brass(t + at, note - 12, dur, 0.12);
     }
-    this.alleluia(t + 2.2);
+    const choirAt = t + 2.2;
+    if (!this.playFile('alleluia', choirAt)) this.alleluia(choirAt);
   }
 
   /** Sad trombone over a low organ chord. */

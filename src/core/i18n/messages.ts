@@ -4,6 +4,7 @@ import type { Locale } from './locale';
 const EN = {
   'app.tagline': 'Swine Intervention',
   'app.rotate': 'Turn your phone sideways to play',
+  'audio.tapToEnable': 'Tap anywhere for sound',
   'boot.loading': 'Summoning the swine…',
   'boot.failed': 'The physics engine failed to load.\nPlease reload the page.',
   'preload.loading': 'Loading art…',
@@ -79,6 +80,7 @@ export type Messages = Readonly<Record<MessageKey, string>>;
 const IT: Messages = {
   'app.tagline': 'Intervento Suino',
   'app.rotate': 'Ruota il telefono in orizzontale per giocare',
+  'audio.tapToEnable': "Tocca per attivare l'audio",
   'boot.loading': 'Evocazione dei maiali…',
   'boot.failed': 'Il motore fisico non si è caricato.\nRicarica la pagina.',
   'preload.loading': 'Caricamento grafica…',
