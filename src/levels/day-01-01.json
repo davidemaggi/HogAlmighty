@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "day-01-01",
+  "name": "Mary, Mother of God \u2014 Tutorial",
+  "world": 1,
+  "parScore": 20000,
+  "bounds": {
+    "width": 2600,
+    "height": 1200
+  },
+  "groundY": 1080,
+  "slingshot": {
+    "x": 320,
+    "y": 900
+  },
+  "pigs": ["pig", "pig", "pig"],
+  "blocks": [
+    {
+      "block": "wood-pillar",
+      "x": 1700,
+      "y": 1025
+    },
+    {
+      "block": "wood-pillar",
+      "x": 1880,
+      "y": 1025
+    },
+    {
+      "block": "wood-plank-long",
+      "x": 1790,
+      "y": 958
+    }
+  ],
+  "enemies": [
+    {
+      "type": "robed-man",
+      "x": 1790,
+      "y": 906
+    },
+    {
+      "type": "robed-woman",
+      "x": 2040,
+      "y": 1042
+    }
+  ]
+}

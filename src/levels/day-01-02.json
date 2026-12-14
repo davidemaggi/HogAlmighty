@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "day-01-02",
+  "name": "St. Basil & St. Gregory — Mixed Faith",
+  "world": 1,
+  "parScore": 30000,
+  "bounds": { "width": 2800, "height": 1200 },
+  "groundY": 1080,
+  "slingshot": { "x": 320, "y": 900 },
+  "pigs": ["pig", "hog", "boar"],
+  "blocks": [
+    { "block": "wood-block", "x": 1500, "y": 1045 },
+    { "block": "glass-block", "x": 1500, "y": 975 },
+    { "block": "stone-pillar-tall", "x": 1900, "y": 970 },
+    { "block": "stone-pillar-tall", "x": 2100, "y": 970 },
+    { "block": "stone-plank-long", "x": 2000, "y": 848 },
+    { "block": "glass-plank-short", "x": 2000, "y": 824 },
+    { "block": "wood-triangle", "x": 2300, "y": 1045 }
+  ],
+  "enemies": [
+    { "type": "robed-man", "x": 1500, "y": 900 },
+    { "type": "cherub", "x": 1960, "y": 792 },
+    { "type": "robed-woman", "x": 2000, "y": 1042 }
+  ]
+}
