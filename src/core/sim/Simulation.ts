@@ -74,6 +74,10 @@ export class Simulation {
   private currentPig: PigEntity | null = null;
   private restTimer = 0;
   private turnTimer = 0;
+  /** Seconds since the last enemy went down (while pigs are still flying). */
+  private clearTimer = 0;
+  /** Earlier pigs still in the world after a quick relaunch; removed at turn end. */
+  private readonly spentPigs: PigEntity[] = [];
   private stepCount = 0;
   private readonly pendingPurge: number[] = [];
 
@@ -117,6 +121,15 @@ export class Simulation {
   get activePig(): PigEntity | null {
     return this.currentPig;
   }
+  /**
+   * True when a pig can be launched: while aiming, or during a flight once `reloadTime`
+   * has passed since the last launch (the previous pig may still be moving).
+   */
+  get canLaunch(): boolean {
+    if (this.pigQueue.length === 0) return false;
+    if (this._phase === 'aiming') return true;
+    return this._phase === 'flying' && this.turnTimer >= this.config.reloadTime;
+  }
   get slingshot(): Vec2 {
     return this.level.slingshot;
   }
@@ -150,7 +163,7 @@ export class Simulation {
 
   /** Launch the next pig with a drag vector (drag point − slingshot anchor). */
   launch(pull: Vec2): boolean {
-    if (this._phase !== 'aiming' || this.pigQueue.length === 0) return false;
+    if (!this.canLaunch) return false;
     if (Math.hypot(pull.x, pull.y) < this.config.minPull) return false;
     const typeId = this.pigQueue.shift()!;
     const type = this.registry.pigs.get(typeId);
@@ -186,6 +199,7 @@ export class Simulation {
     this.physics.setVelocity(pig.body!, v.x, v.y);
     pig.vx = v.x;
     pig.vy = v.y;
+    if (this.currentPig?.alive) this.spentPigs.push(this.currentPig);
     this.currentPig = pig;
     this.pigsUsed++;
     this.turnTimer = 0;
@@ -427,8 +441,14 @@ export class Simulation {
     }
     if (this._phase !== 'flying') return;
     this.turnTimer += dt;
+    this.clearTimer = this.enemiesAlive() === 0 ? this.clearTimer + dt : 0;
     const rest = this.isAtRest(dt);
-    if ((rest && !this.anyBusy()) || this.turnTimer >= this.config.maxTurnTime) this.endTurn();
+    if (
+      (rest && !this.anyBusy()) ||
+      this.turnTimer >= this.config.maxTurnTime ||
+      this.clearTimer >= this.config.winSettleTime
+    )
+      this.endTurn();
   }
 
   private isAtRest(dt: number): boolean {
@@ -458,7 +478,10 @@ export class Simulation {
 
   private endTurn(): void {
     if (this.currentPig?.alive) this.removeEntity(this.currentPig);
+    for (const pig of this.spentPigs) this.removeEntity(pig);
+    this.spentPigs.length = 0;
     this.currentPig = null;
+    this.clearTimer = 0;
     this.forEachHook('onTurnEnd');
     this.events.emit('turnEnd', { turn: this._turn });
     if (this.enemiesAlive() === 0) return this.finish(true);

@@ -20,6 +20,10 @@ export interface SimConfig {
   restTime: number;
   /** …or after this many seconds in flight, whichever first. */
   maxTurnTime: number;
+  /** Seconds after a launch before the next pig can be launched, even if things are still moving. */
+  reloadTime: number;
+  /** Once every enemy is down, the level ends after this many seconds even if debris is still moving. */
+  winSettleTime: number;
   /** Bonus per unused pig on victory. */
   unusedPigBonus: number;
   /** Below the bounds by this margin, bodies are considered lost. */
@@ -39,6 +43,8 @@ export const DEFAULT_SIM_CONFIG: Readonly<SimConfig> = {
   restAngularSpeed: 0.2,
   restTime: 0.75,
   maxTurnTime: 14,
+  reloadTime: 0.8,
+  winSettleTime: 1.5,
   unusedPigBonus: 10_000,
   outOfBoundsMargin: 200,
 };

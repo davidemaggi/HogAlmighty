@@ -72,6 +72,23 @@ describe('Simulation', () => {
     sim.destroy();
   });
 
+  it('lets the next pig launch after the reload time, while the previous one still flies', async () => {
+    const sim = await createSimulation(simpleLevel({ pigs: ['pig', 'pig', 'pig'] }));
+    sim.advance(70);
+    expect(sim.launch({ x: 140, y: 40 })).toBe(true); // backwards and up: still airborne for a while
+    expect(sim.canLaunch).toBe(false);
+    expect(sim.launch({ x: -100, y: 0 })).toBe(false);
+    sim.advance(Math.ceil(DEFAULT_SIM_CONFIG.reloadTime / DEFAULT_SIM_CONFIG.dt) + 1);
+    expect(sim.phase).toBe('flying');
+    expect(sim.canLaunch).toBe(true);
+    expect(sim.launch(aimAtEnemy(sim))).toBe(true);
+    expect(sim.pigsRemaining.length).toBe(1);
+    runTurn(sim);
+    expect(sim.phase).toBe('won');
+    expect([...sim.entities()].filter((e) => e.kind === 'pig' && e.alive)).toHaveLength(0);
+    sim.destroy();
+  });
+
   it('loses when pigs run out', async () => {
     const sim = await createSimulation(simpleLevel({ pigs: ['pig'] }));
     sim.advance(70);
