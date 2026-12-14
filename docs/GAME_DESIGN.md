@@ -6,7 +6,10 @@
 
 1. Drag back from the slingshot to aim; a dotted line previews the trajectory.
 2. Release to launch. While the pig flies, tap (or press Space) to trigger its ability.
-3. Defeat every enemy before you run out of pigs.
+3. The next pig is ready 0.8 s after a launch (`SimConfig.reloadTime`), even if the previous one is still moving. Launch too early at your own risk.
+4. Defeat every enemy before you run out of pigs. The level ends 1.5 s after the last enemy falls (`winSettleTime`), without waiting for the rubble to settle.
+
+The camera shows the whole action area while you aim, zooms in to follow a pig in flight, lingers briefly on the impact, then eases back.
 
 Controls: drag to aim, tap/Space for the ability, `R` to restart, `Esc` to leave.
 
@@ -20,11 +23,13 @@ Controls: drag to aim, tap/Space for the ability, `R` to restart, `Esc` to leave
 
 ## Enemies
 
-| Type        | HP  | Score | Notes                                   |
-| ----------- | --- | ----- | --------------------------------------- |
-| Robed man   | 12  | 5000  |                                         |
-| Robed woman | 11  | 5000  |                                         |
-| Cherub      | 6   | 3000  | Fragile. Flying is not implemented yet. |
+| Type        | HP  | Impact threshold | Score | Notes                                   |
+| ----------- | --- | ---------------- | ----- | --------------------------------------- |
+| Robed man   | 5   | 0.4              | 5000  |                                         |
+| Robed woman | 4.5 | 0.4              | 5000  |                                         |
+| Cherub      | 3   | 0.3              | 3000  | Fragile. Flying is not implemented yet. |
+
+Enemies are deliberately fragile: any direct pig hit kills, and so does a fall of about 120 px or more (or a block landing on them). A gentle 60 px drop onto their feet is survivable.
 
 ## Materials
 
@@ -50,7 +55,7 @@ Points come from destroyed blocks and defeated enemies, plus 10,000 per unused p
 The campaign is a year. Each of the 366 days (29 February included) is a level named after its saint, e.g. "St. Macrina".
 
 - **Hybrid content.** Some days are hand-made levels; every other day is generated from a fixed seed, so it is identical for every player. Difficulty ramps from easy in January to hard in December.
-- **Unlocking.** Days unlock in order: you can play every cleared day plus the next one. Replaying an unlocked day is always allowed.
+- **Every day is open.** Any day can be played at any time; the calendar opens on the current month and highlights today. Cleared days turn green.
 - **Today's blessing.** Playing the day that matches the real date shows a banner and doubles the score.
 
 ### Seasons (worlds)
@@ -83,7 +88,7 @@ Movable feasts are placed first. If a fixed feast lands on the same day (Easter 
 
 **Not implemented yet:** boss fights. For now feast days are harder generated levels (+0.1 difficulty) flagged "BOSS" in the calendar.
 
-The saint list in `src/core/campaign/saints.ts` is a draft based on the Roman/Italian calendar and should be reviewed.
+Saint names come from the Vatican News "Santo del giorno" / "Saint of the day" pages (`vaticannews.va/it/santo-del-giorno/MM/DD.html` and `/en/saints/MM/DD.html`); the two languages can feature different saints on the same day.
 
 ## Endless Purgatory
 
